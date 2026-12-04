@@ -131,6 +131,36 @@ def opaque_fix(path):
     Image.fromarray(a).save(path)
 
 
+GRAPH_JSON = os.path.join(HERE, '..', 'docs', 'graph', 'graph.json')
+
+
+def graph_ref_violations(refs, graph_path=None):
+    """查 --ref 里有没有被标成过时／归档的素材（R-生图-05：只拿现行母图当参考）。
+
+    返回 [(ref, asset_id, status, canon_path)]；没装图谱、或者参考图没登记，都返回空。
+    """
+    from pathlib import Path
+    gp = Path(graph_path or GRAPH_JSON)
+    if not gp.exists():
+        return []
+    sys.path.insert(0, os.path.join(HERE, '..', 'tools_graph'))
+    import graph as gmod
+    g, base = gmod.load(str(gp))
+    bad = []
+    for ref in refs:
+        if not ref:
+            continue
+        p = Path(ref)
+        if not p.is_absolute():
+            p = Path.cwd() / p
+        for aid in gmod.resolve_asset_by_path(g, base, p):
+            a = g['assets'][aid]
+            if a.get('status') in ('stale', 'archived'):
+                mid, m = gmod.master_of(g, a.get('look')) if a.get('look') else (None, None)
+                bad.append((ref, aid, a.get('status'), m.get('path') if m else None))
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--prompt-file'); ap.add_argument('--out')
@@ -153,6 +183,15 @@ def main():
         save_reg(reg); print('当前源 →', a.use); return
     if not (a.prompt_file and a.out):
         ap.error('需要 --prompt-file 和 --out')
+    bad = graph_ref_violations(a.ref)
+    if bad:
+        msg = ['拒绝出图：参考图里有被标成旧版的素材（R-生图-05：只拿现行母图当参考）。']
+        for ref, aid, st, canon in bad:
+            msg.append(f'  {ref} → {aid}（状态 {st}）')
+            if canon:
+                msg.append(f'    现行母图：{canon}')
+        msg.append('  先查该用哪张：python3 xiaojianghu/tools_graph/brief.py <角色>')
+        sys.exit('\n'.join(msg))
     sid = a.source or reg['current']
     src = reg['sources'][sid]
     prompt = open(a.prompt_file, encoding='utf-8').read()

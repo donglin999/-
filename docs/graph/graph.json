@@ -1,0 +1,1075 @@
+{
+ "schema": "xiaojianghu-graph/1",
+ "version": "graph-20261204.1",
+ "updated": "2026-12-04",
+ "path_base": "../../..",
+ "about": "小江湖知识图谱真相库。字段说明见 docs/graph/README.md；校验：python3 xiaojianghu/tools_graph/check_graph.py；开工查询：python3 xiaojianghu/tools_graph/brief.py <角色>。",
+ "rules": {
+  "by_slot": {
+   "portrait": [
+    "R-生图-01",
+    "R-生图-02",
+    "R-生图-03",
+    "R-生图-04",
+    "R-生图-05"
+   ],
+   "reference": [
+    "R-生图-01",
+    "R-生图-02",
+    "R-生图-05"
+   ],
+   "expression": [
+    "R-生图-01",
+    "R-生图-02",
+    "R-生图-04",
+    "R-生图-05"
+   ]
+  }
+ },
+ "characters": {
+  "char:a-qi": {
+   "name": "阿七",
+   "aliases": [
+    "a-qi",
+    "阿七"
+   ],
+   "atlas": "a-qi",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": [],
+   "bible": "xiaojianghu/bible/人物/阿七.md"
+  },
+  "char:a-tan": {
+   "name": "阿炭",
+   "aliases": [
+    "a-tan",
+    "阿炭"
+   ],
+   "atlas": "a-tan",
+   "faction": "guijintang",
+   "type": "ordinary_npc",
+   "looks": [],
+   "bible": "xiaojianghu/bible/人物/阿炭.md"
+  },
+  "char:alliance-npc-0": {
+   "name": "蒋闻礼",
+   "aliases": [
+    "alliance-npc-0",
+    "蒋闻礼"
+   ],
+   "atlas": "alliance-npc-0",
+   "faction": "alliance",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:alliance-npc-1": {
+   "name": "赵闻达",
+   "aliases": [
+    "alliance-npc-1",
+    "赵闻达"
+   ],
+   "atlas": "alliance-npc-1",
+   "faction": "alliance",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:alliance-npc-2": {
+   "name": "裴嵩",
+   "aliases": [
+    "alliance-npc-2",
+    "裴嵩"
+   ],
+   "atlas": "alliance-npc-2",
+   "faction": "alliance",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:cen-shuang": {
+   "name": "岑霜",
+   "aliases": [
+    "cen",
+    "cen-shuang",
+    "岑霜"
+   ],
+   "atlas": "cen-shuang",
+   "faction": "guijintang",
+   "type": "companion",
+   "looks": [
+    "look:cen-shuang:opening"
+   ],
+   "bible": "xiaojianghu/bible/人物/岑霜.md"
+  },
+  "char:chang-xiu": {
+   "name": "常秀",
+   "aliases": [
+    "chang-xiu",
+    "常秀"
+   ],
+   "atlas": "chang-xiu",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:duan-mingtang": {
+   "name": "段明棠",
+   "aliases": [
+    "duan-mingtang",
+    "段明棠"
+   ],
+   "atlas": "duan-mingtang",
+   "faction": "hechuan",
+   "type": "companion",
+   "looks": []
+  },
+  "char:guijintang-npc-0": {
+   "name": "韩烬川",
+   "aliases": [
+    "guijintang-npc-0",
+    "韩烬川"
+   ],
+   "atlas": "guijintang-npc-0",
+   "faction": "guijintang",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:guijintang-npc-1": {
+   "name": "邢守夜",
+   "aliases": [
+    "guijintang-npc-1",
+    "邢守夜"
+   ],
+   "atlas": "guijintang-npc-1",
+   "faction": "guijintang",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:guiyun-npc-0": {
+   "name": "周砚",
+   "aliases": [
+    "guiyun-npc-0",
+    "周砚"
+   ],
+   "atlas": "guiyun-npc-0",
+   "faction": "guiyun",
+   "type": "important_npc",
+   "looks": [],
+   "bible": "xiaojianghu/bible/人物/周砚.md"
+  },
+  "char:guiyun-npc-1": {
+   "name": "师叔（待命名）",
+   "aliases": [
+    "guiyun-npc-1",
+    "师叔（待命名）"
+   ],
+   "atlas": "guiyun-npc-1",
+   "faction": "guiyun",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:guiyun-npc-2": {
+   "name": "先入门同门（待命名）",
+   "aliases": [
+    "guiyun-npc-2",
+    "先入门同门（待命名）"
+   ],
+   "atlas": "guiyun-npc-2",
+   "faction": "guiyun",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:he-suniang": {
+   "name": "何素娘",
+   "aliases": [
+    "he-suniang",
+    "何素娘"
+   ],
+   "atlas": "he-suniang",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:hechuan-npc-0": {
+   "name": "杜敬山",
+   "aliases": [
+    "hechuan-npc-0",
+    "杜敬山"
+   ],
+   "atlas": "hechuan-npc-0",
+   "faction": "hechuan",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:hechuan-npc-1": {
+   "name": "罗绣娘",
+   "aliases": [
+    "hechuan-npc-1",
+    "罗绣娘"
+   ],
+   "atlas": "hechuan-npc-1",
+   "faction": "hechuan",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:huo-zhuchen": {
+   "name": "霍逐尘",
+   "aliases": [
+    "huo-zhuchen",
+    "霍逐尘"
+   ],
+   "atlas": "huo-zhuchen",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:independent-npc-0": {
+   "name": "栖月楼掌事（待命名）",
+   "aliases": [
+    "independent-npc-0",
+    "栖月楼掌事（待命名）"
+   ],
+   "atlas": "independent-npc-0",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:liang-dingchuan": {
+   "name": "梁定川",
+   "aliases": [
+    "liang-dingchuan",
+    "梁定川"
+   ],
+   "atlas": "liang-dingchuan",
+   "faction": "court",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:liang-shouzhuo": {
+   "name": "梁守拙",
+   "aliases": [
+    "liang-shouzhuo",
+    "梁守拙"
+   ],
+   "atlas": "liang-shouzhuo",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:lin-huizhi": {
+   "name": "蔺晦之",
+   "aliases": [
+    "lin-huizhi",
+    "蔺晦之"
+   ],
+   "atlas": "lin-huizhi",
+   "faction": "guijintang",
+   "type": "important_npc",
+   "looks": [],
+   "bible": "xiaojianghu/bible/人物/蔺晦之.md"
+  },
+  "char:liu-hanyan": {
+   "name": "柳含烟",
+   "aliases": [
+    "liu-hanyan",
+    "柳含烟"
+   ],
+   "atlas": "liu-hanyan",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:lu-heng": {
+   "name": "陆衡",
+   "aliases": [
+    "lu-heng",
+    "陆衡"
+   ],
+   "atlas": "lu-heng",
+   "faction": "independent",
+   "type": "companion",
+   "looks": [],
+   "bible": "xiaojianghu/bible/人物/陆衡.md"
+  },
+  "char:patrol-npc-0": {
+   "name": "程铎",
+   "aliases": [
+    "patrol-npc-0",
+    "程铎"
+   ],
+   "atlas": "patrol-npc-0",
+   "faction": "patrol",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:patrol-npc-1": {
+   "name": "周敬实",
+   "aliases": [
+    "patrol-npc-1",
+    "周敬实"
+   ],
+   "atlas": "patrol-npc-1",
+   "faction": "patrol",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:patrol-npc-2": {
+   "name": "高守诚",
+   "aliases": [
+    "patrol-npc-2",
+    "高守诚"
+   ],
+   "atlas": "patrol-npc-2",
+   "faction": "patrol",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:pei-zhigu": {
+   "name": "裴知古",
+   "aliases": [
+    "pei",
+    "pei-zhigu",
+    "peizhigu",
+    "裴知古"
+   ],
+   "atlas": "pei-zhigu",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:qi-zheng": {
+   "name": "戚铮",
+   "aliases": [
+    "qi-zheng",
+    "戚铮"
+   ],
+   "atlas": "qi-zheng",
+   "faction": "guijintang",
+   "type": "companion",
+   "looks": []
+  },
+  "char:qiao-xingzhou": {
+   "name": "乔行舟",
+   "aliases": [
+    "qiao-xingzhou",
+    "乔行舟"
+   ],
+   "atlas": "qiao-xingzhou",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:qin-feiyuan": {
+   "name": "秦绯鸢",
+   "aliases": [
+    "qin-feiyuan",
+    "秦绯鸢"
+   ],
+   "atlas": "qin-feiyuan",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:ruan-qingque": {
+   "name": "阮青雀",
+   "aliases": [
+    "ruan-qingque",
+    "阮青雀"
+   ],
+   "atlas": "ruan-qingque",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:shao-he": {
+   "name": "邵和",
+   "aliases": [
+    "shao-he",
+    "邵和"
+   ],
+   "atlas": "shao-he",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": [],
+   "bible": "xiaojianghu/bible/人物/邵和.md"
+  },
+  "char:shen-yanhui": {
+   "name": "沈雁回",
+   "aliases": [
+    "shen",
+    "shen-yanhui",
+    "沈雁回"
+   ],
+   "atlas": "shen-yanhui",
+   "faction": "patrol",
+   "type": "companion",
+   "looks": [
+    "look:shen-yanhui:opening"
+   ],
+   "bible": "xiaojianghu/bible/人物/沈雁回.md"
+  },
+  "char:shi-changgeng": {
+   "name": "石长庚",
+   "aliases": [
+    "shi-changgeng",
+    "石长庚"
+   ],
+   "atlas": "shi-changgeng",
+   "faction": "hechuan",
+   "type": "companion",
+   "looks": []
+  },
+  "char:songfeng-npc-0": {
+   "name": "静笃",
+   "aliases": [
+    "songfeng-npc-0",
+    "静笃"
+   ],
+   "atlas": "songfeng-npc-0",
+   "faction": "songfeng",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:songfeng-npc-1": {
+   "name": "明谦",
+   "aliases": [
+    "songfeng-npc-1",
+    "明谦"
+   ],
+   "atlas": "songfeng-npc-1",
+   "faction": "songfeng",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:songfeng-npc-2": {
+   "name": "莫松年",
+   "aliases": [
+    "songfeng-npc-2",
+    "莫松年"
+   ],
+   "atlas": "songfeng-npc-2",
+   "faction": "songfeng",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:su-zhi": {
+   "name": "苏芷",
+   "aliases": [
+    "su-zhi",
+    "苏芷"
+   ],
+   "atlas": "su-zhi",
+   "faction": "white-heron",
+   "type": "companion",
+   "looks": []
+  },
+  "char:tang-zhaoxue": {
+   "name": "唐照雪",
+   "aliases": [
+    "tang-zhaoxue",
+    "唐照雪"
+   ],
+   "atlas": "tang-zhaoxue",
+   "faction": "zhaochuan",
+   "type": "companion",
+   "looks": []
+  },
+  "char:tao-zhaohai": {
+   "name": "陶照海",
+   "aliases": [
+    "tao-zhaohai",
+    "陶照海"
+   ],
+   "atlas": "tao-zhaohai",
+   "faction": "independent",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:wen-shutong": {
+   "name": "闻疏桐",
+   "aliases": [
+    "wen-shutong",
+    "闻疏桐"
+   ],
+   "atlas": "wen-shutong",
+   "faction": "songfeng",
+   "type": "companion",
+   "looks": []
+  },
+  "char:white-heron-npc-0": {
+   "name": "何素问",
+   "aliases": [
+    "white-heron-npc-0",
+    "何素问"
+   ],
+   "atlas": "white-heron-npc-0",
+   "faction": "white-heron",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:white-heron-npc-1": {
+   "name": "孟知微",
+   "aliases": [
+    "white-heron-npc-1",
+    "孟知微"
+   ],
+   "atlas": "white-heron-npc-1",
+   "faction": "white-heron",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:white-heron-npc-2": {
+   "name": "许知衡",
+   "aliases": [
+    "white-heron-npc-2",
+    "许知衡"
+   ],
+   "atlas": "white-heron-npc-2",
+   "faction": "white-heron",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:xiao-bai": {
+   "name": "萧白",
+   "aliases": [
+    "xiao-bai",
+    "xiaobai",
+    "萧白"
+   ],
+   "atlas": "xiao-bai",
+   "faction": "guiyun",
+   "type": "player",
+   "looks": [
+    "look:xiao-bai:opening",
+    "look:xiao-bai:guiyun"
+   ],
+   "bible": "xiaojianghu/bible/人物/萧白.md"
+  },
+  "char:xie-chengyue": {
+   "name": "谢承岳",
+   "aliases": [
+    "xie-chengyue",
+    "谢承岳"
+   ],
+   "atlas": "xie-chengyue",
+   "faction": "alliance",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:xu-lingyi": {
+   "name": "徐令仪",
+   "aliases": [
+    "xu",
+    "xu-lingyi",
+    "徐令仪"
+   ],
+   "atlas": "xu-lingyi",
+   "faction": "alliance",
+   "type": "companion",
+   "looks": [
+    "look:xu-lingyi:opening"
+   ],
+   "bible": "xiaojianghu/bible/人物/徐令仪.md"
+  },
+  "char:yan-fengjun": {
+   "name": "严奉钧",
+   "aliases": [
+    "yan-fengjun",
+    "严奉钧"
+   ],
+   "atlas": "yan-fengjun",
+   "faction": "court",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:yan-wangshan": {
+   "name": "阎望山",
+   "aliases": [
+    "yan-wangshan",
+    "阎望山"
+   ],
+   "atlas": "yan-wangshan",
+   "faction": "xuanzhuhui",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:yan-xiaolou": {
+   "name": "晏小楼",
+   "aliases": [
+    "yan-xiaolou",
+    "晏小楼"
+   ],
+   "atlas": "yan-xiaolou",
+   "faction": "independent",
+   "type": "companion",
+   "looks": []
+  },
+  "char:yao-an": {
+   "name": "姚安",
+   "aliases": [
+    "yao-an",
+    "姚安"
+   ],
+   "atlas": "yao-an",
+   "faction": "xuanzhuhui",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:ye-heng": {
+   "name": "叶蘅",
+   "aliases": [
+    "ye",
+    "ye-heng",
+    "yeheng",
+    "叶蘅"
+   ],
+   "atlas": "ye-heng",
+   "faction": "guiyun",
+   "type": "companion",
+   "looks": [
+    "look:ye-heng:opening"
+   ],
+   "bible": "xiaojianghu/bible/人物/叶蘅.md"
+  },
+  "char:yin-hongying": {
+   "name": "殷红缨",
+   "aliases": [
+    "yin-hongying",
+    "殷红缨"
+   ],
+   "atlas": "yin-hongying",
+   "faction": "guiyun",
+   "type": "companion",
+   "looks": []
+  },
+  "char:zhaochuan-npc-0": {
+   "name": "顾行简",
+   "aliases": [
+    "zhaochuan-npc-0",
+    "顾行简"
+   ],
+   "atlas": "zhaochuan-npc-0",
+   "faction": "zhaochuan",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:zhaochuan-npc-1": {
+   "name": "梁照庭",
+   "aliases": [
+    "zhaochuan-npc-1",
+    "梁照庭"
+   ],
+   "atlas": "zhaochuan-npc-1",
+   "faction": "zhaochuan",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:zhaochuan-npc-2": {
+   "name": "裴砚秋",
+   "aliases": [
+    "zhaochuan-npc-2",
+    "裴砚秋"
+   ],
+   "atlas": "zhaochuan-npc-2",
+   "faction": "zhaochuan",
+   "type": "important_npc",
+   "looks": []
+  },
+  "char:zhuang-zhaochen": {
+   "name": "庄照尘",
+   "aliases": [
+    "zhuang-zhaochen",
+    "庄照尘"
+   ],
+   "atlas": "zhuang-zhaochen",
+   "faction": "xuanzhuhui",
+   "type": "important_npc",
+   "looks": []
+  }
+ },
+ "looks": {
+  "look:xiao-bai:opening": {
+   "character": "char:xiao-bai",
+   "stage": "opening",
+   "label": "开篇·栖河（青灰短褐、高马尾）",
+   "canon_master": "asset:xiao-bai.opening.v3-20261124",
+   "expressions": [
+    "normal",
+    "smile",
+    "think",
+    "worry"
+   ],
+   "features": {
+    "face": "十八岁清俊少年，浓眉、浅双眼皮、眼尾略垂，右脸颊颧骨下一颗小痣",
+    "hair": "黑色长发在后脑偏高扎一条高马尾，扎得略偏，蓝色旧布发带缠几圈",
+    "outfit": "米白里衣外穿大一号的青灰粗布交领短褐，袖子一高一低挽起；两小臂缠深褐旧布；深褐宽布腰封外系赭红细带；深灰褐长裤、浅灰布绑腿、黑色旧布鞋",
+    "marks": [
+     "右颊小痣",
+     "高马尾略偏",
+     "取消现代装，开场就是古装"
+    ],
+    "note": "2026-11-24 定稿；开始部分不换装"
+   }
+  },
+  "look:xiao-bai:guiyun": {
+   "character": "char:xiao-bai",
+   "stage": "guiyun",
+   "label": "归云谷·水墨长衫",
+   "canon_master": "asset:xiao-bai.guiyun.v1-20261124",
+   "expressions": [
+    "normal",
+    "smile",
+    "think"
+   ],
+   "features": {
+    "hair": "仍是高马尾",
+    "outfit": "月白长衫，下摆和袖口水墨云纹，黑腰带，背剑",
+    "note": "培养第一年正式入门后换这身；出谷行装另定"
+   }
+  },
+  "look:ye-heng:opening": {
+   "character": "char:ye-heng",
+   "stage": "opening",
+   "label": "开篇·栖河（第五稿甲·挽袖子）",
+   "canon_master": "asset:ye-heng.opening.v6-20261204",
+   "expressions": [
+    "normal",
+    "smile",
+    "worry",
+    "firm"
+   ],
+   "features": {
+    "height_cm": 163,
+    "measurements": {
+     "bust": 94,
+     "waist": 63,
+     "hip": 92
+    },
+    "face": "初版稍窄成年清秀脸、轻圆下巴，清亮杏眼，朴素警醒",
+    "hair": "深褐近黑，头顶松松盘一个发髻，米白旧布发带，两条带尾垂下",
+    "outfit": "米白麻布交领外衣（宽袖挽到手肘）＋灰色交领中衣＋深灰蓝宽布腰带（长带尾垂到膝盖下）＋米白长裙＋浅灰薄裙片＋灰褐旧布鞋；裙子两层，宽褶，不要三四层碎褶",
+    "marks": [
+     "左肩外衣短袖",
+     "斜挎皮带竹针筒（暗红绳、两只小流苏）",
+     "左胯灰绿帆布药袋",
+     "米白小布囊"
+    ],
+    "note": "2026-11-24 定稿，2026-12-04 裙摆收层换版（R-生图-05 局部重绘）"
+   }
+  },
+  "look:cen-shuang:opening": {
+   "character": "char:cen-shuang",
+   "stage": "opening",
+   "label": "初见（heroines 第十一稿定稿）",
+   "canon_master": "asset:cen-shuang.opening.v11-20261123",
+   "expressions": [
+    "normal",
+    "smile",
+    "cold",
+    "think"
+   ],
+   "features": {
+    "height_cm": 170,
+    "measurements": {
+     "bust": 104,
+     "waist": 64,
+     "hip": 100
+    },
+    "face": "成熟妩媚，眼尾上挑的狐狸眼，饱满红唇，似笑非笑，左眼下小痣",
+    "hair": "乌黑长发，后脑小髻＋贴背长卷发，右肩前一缕，金簪垂两条红流苏",
+    "outfit": "墨紫抹胸长裙（古金碎花）＋墨紫到暗红薄纱大袖披衫（领子滑到上臂）＋深褐宽腰封＋暗红细带＋浅绯衬裙；腰饰三串（金链、菱形金饰、红流苏）",
+    "note": "2026-11-23 定稿；2026-12-04 的两版改姿势候选没有采用"
+   }
+  },
+  "look:shen-yanhui:opening": {
+   "character": "char:shen-yanhui",
+   "stage": "opening",
+   "label": "初见（heroines 第十三稿定稿）",
+   "canon_master": "asset:shen-yanhui.opening.v13-20261123",
+   "expressions": [
+    "normal",
+    "smile",
+    "alert",
+    "cold"
+   ],
+   "features": {
+    "height_cm": 172,
+    "measurements": {
+     "bust": 100,
+     "waist": 61,
+     "hip": 95
+    },
+    "face": "明艳英气，大而亮的杏眼（暖褐），利落剑眉，抿嘴笑一侧嘴角提起",
+    "hair": "深褐色全部向后梳，后脑偏高高马尾，靛蓝布发带，额前两三缕碎发",
+    "outfit": "靛蓝交领短勤衣（深 V）＋深褐硬皮束胸（黄铜包边、铜铆钉、交叉皮绳）＋两条肩带交叉成 X＋褐皮护腕＋右臂皮臂环＋贴腿长裤＋右大腿皮腿环＋深褐高筒皮靴",
+    "marks": [
+     "深褐硬木长棍（三四圈黄铜箍）",
+     "右胯褐色文书囊（素木牌、红流苏）",
+     "颈间细皮绳挂旧铜小哨（2026-11-23 新增）"
+    ],
+    "note": "2026-11-23 定稿"
+   }
+  },
+  "look:xu-lingyi:opening": {
+   "character": "char:xu-lingyi",
+   "stage": "opening",
+   "label": "初见（heroines 第十一稿定稿）",
+   "canon_master": "asset:xu-lingyi.opening.v11-20261123",
+   "expressions": [
+    "normal",
+    "smile",
+    "think",
+    "firm"
+   ],
+   "features": {
+    "height_cm": 166,
+    "measurements": {
+     "bust": 98,
+     "waist": 60,
+     "hip": 94
+    },
+    "face": "清冷秀雅，细淡眉、沉静细长眼（灰褐）、秀气直鼻、小口闭着",
+    "hair": "深褐近黑，头顶偏后圆髻（约脸一半大），青白玉长簪横插，垂小珠与青玉坠",
+    "outfit": "白色交领长衫（大袖，袖口深蓝灰宽边）＋深蓝灰对襟无袖长背心（米褐细边）＋锈红布腰带（长带尾到膝盖）＋白色长下摆＋深蓝布鞋",
+    "marks": [
+     "腰牌一串（旧铜圆牌、白玉方牌、红穗）",
+     "右肩单肩褐皮文书包（小袋插纸卷）",
+     "深蓝布面线装书"
+    ],
+    "note": "2026-11-23 定稿"
+   }
+  }
+ },
+ "assets": {
+  "asset:xiao-bai.opening.v3-20261124": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_hero/hero_opening.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "master",
+   "status": "active",
+   "character": "char:xiao-bai",
+   "look": "look:xiao-bai:opening",
+   "version": "v3-20261124",
+   "notes": "新发型定稿（略偏的高马尾、发带不垂带子、头不歪），源文件 hero_final_v2/raw/hero.png"
+  },
+  "asset:xiao-bai.opening.v2-20261123": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_hero/hero_opening_sidetail_20261123.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:xiao-bai",
+   "look": "look:xiao-bai:opening",
+   "version": "v2-20261123",
+   "notes": "换新发型之前的定稿"
+  },
+  "asset:xiao-bai.guiyun.v1-20261124": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_hero/hero_guiyun.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "master",
+   "status": "active",
+   "character": "char:xiao-bai",
+   "look": "look:xiao-bai:guiyun",
+   "version": "v1-20261124",
+   "notes": "归云水墨长衫，用户 2026-11-24 选定配色"
+  },
+  "asset:ye-heng.opening.v6-20261204": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_ye/ye_opening.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "master",
+   "status": "active",
+   "character": "char:ye-heng",
+   "look": "look:ye-heng:opening",
+   "version": "v6-20261204",
+   "notes": "v5 上对下半截裙摆做了一次蒙版局部重绘（框 170,1150–760,1415），收成两层宽褶；用户选“乙”"
+  },
+  "asset:ye-heng.opening.v5-20261124": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_ye/ye_opening_before_skirt_patch.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:ye-heng",
+   "look": "look:ye-heng:opening",
+   "version": "v5-20261124",
+   "notes": "裙摆还是三四层细褶的定稿（换裙摆之前）"
+  },
+  "asset:ye-heng.opening.v4-20261124": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_ye/ye_opening_before_sleeve_patch.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:ye-heng",
+   "look": "look:ye-heng:opening",
+   "version": "v4-20261124",
+   "notes": "用户选中时的原图，左肩外衣短袖还没补"
+  },
+  "asset:ye-heng.opening.draft-a-20261124": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/ye_v5/raw/a.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:ye-heng",
+   "look": "look:ye-heng:opening",
+   "version": "draft-a-20261124",
+   "notes": "第五稿甲·挽袖子的原始出图（未补左肩）"
+  },
+  "asset:ye-heng.opening.draft-b-20261124": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/ye_v5/raw/b.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:ye-heng",
+   "look": "look:ye-heng:opening",
+   "version": "draft-b-20261124",
+   "notes": "第五稿乙·走着回头，没采用"
+  },
+  "asset:ye-heng.src-20261017": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v8/raw/p_ye_hd_20261017.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "active",
+   "character": "char:ye-heng",
+   "version": "src-20261017",
+   "notes": "原立绘（设计参考：衣服、发型、随身东西照它）"
+  },
+  "asset:cen-shuang.opening.v11-20261123": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_heroines/p_qh_censhuang_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "master",
+   "status": "active",
+   "character": "char:cen-shuang",
+   "look": "look:cen-shuang:opening",
+   "version": "v11-20261123",
+   "notes": "三女主定稿（heroines_v11）；和 heroines_v11/raw/cen.png 同一张"
+  },
+  "asset:cen-shuang.opening.raw11": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v11/raw/cen.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "active",
+   "character": "char:cen-shuang",
+   "look": "look:cen-shuang:opening",
+   "version": "v11-20261123-raw",
+   "notes": "定稿的原文件，内容与 final_heroines 里那张一致"
+  },
+  "asset:cen-shuang.opening.v7": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v7/raw/p_qh_censhuang_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "stale",
+   "character": "char:cen-shuang",
+   "look": "look:cen-shuang:opening",
+   "version": "v7-20261017",
+   "notes": "2026-11-23 定稿之前的版本，不要当参考"
+  },
+  "asset:cen-shuang.pose-v1": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/censhuang_pose_v1/raw/cen.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:cen-shuang",
+   "look": "look:cen-shuang:opening",
+   "version": "pose-v1",
+   "notes": "2026-12-04 改姿势候选（高开衩），没有采用"
+  },
+  "asset:cen-shuang.pose-v2": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/censhuang_pose_v2/raw/cen.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "archived",
+   "character": "char:cen-shuang",
+   "look": "look:cen-shuang:opening",
+   "version": "pose-v2",
+   "notes": "2026-12-04 改姿势候选（低开衩），没有采用"
+  },
+  "asset:shen-yanhui.opening.v13-20261123": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_heroines/p_qh_shenyanhui_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "master",
+   "status": "active",
+   "character": "char:shen-yanhui",
+   "look": "look:shen-yanhui:opening",
+   "version": "v13-20261123",
+   "notes": "三女主定稿（heroines_v13）；和 heroines_v13/raw/shen.png 同一张"
+  },
+  "asset:shen-yanhui.opening.raw13": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v13/raw/shen.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "active",
+   "character": "char:shen-yanhui",
+   "look": "look:shen-yanhui:opening",
+   "version": "v13-20261123-raw",
+   "notes": "定稿的原文件，内容与 final_heroines 里那张一致"
+  },
+  "asset:shen-yanhui.opening.v8": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v8/raw/p_qh_shenyanhui_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "stale",
+   "character": "char:shen-yanhui",
+   "look": "look:shen-yanhui:opening",
+   "version": "v8-20261017",
+   "notes": "2026-11-23 定稿之前的版本，不要当参考"
+  },
+  "asset:shen-yanhui.opening.v7": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v7/raw/p_qh_shenyanhui_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "stale",
+   "character": "char:shen-yanhui",
+   "look": "look:shen-yanhui:opening",
+   "version": "v7-20261017",
+   "notes": "更早的版本，不要当参考"
+  },
+  "asset:xu-lingyi.opening.v11-20261123": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/chapter1/final_heroines/p_qh_xulingyi_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "master",
+   "status": "active",
+   "character": "char:xu-lingyi",
+   "look": "look:xu-lingyi:opening",
+   "version": "v11-20261123",
+   "notes": "三女主定稿（heroines_v11）；和 heroines_v11/raw/xu.png 同一张"
+  },
+  "asset:xu-lingyi.opening.raw11": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v11/raw/xu.png",
+   "kind": "reference",
+   "slot": "reference",
+   "role": "reference",
+   "status": "active",
+   "character": "char:xu-lingyi",
+   "look": "look:xu-lingyi:opening",
+   "version": "v11-20261123-raw",
+   "notes": "定稿的原文件，内容与 final_heroines 里那张一致"
+  },
+  "asset:xu-lingyi.opening.v7": {
+   "path": "xiaojianghu-godot/docs/review/handdrawn-cast-test/heroines_v7/raw/p_qh_xulingyi_story_hd_20261017.png",
+   "kind": "portrait",
+   "slot": "portrait",
+   "role": "reference",
+   "status": "stale",
+   "character": "char:xu-lingyi",
+   "look": "look:xu-lingyi:opening",
+   "version": "v7-20261017",
+   "notes": "2026-11-23 定稿之前的版本，不要当参考"
+  }
+ },
+ "scenes": {},
+ "combat": {}
+}
