@@ -48,7 +48,8 @@ def main():
             st = s['assets_by_status']
             print(f"图谱：角色 {s['characters']}、外观 {s['looks']}、素材 {s['assets']}"
                   f"（现用 {st.get('active', 0)}／过时 {st.get('stale', 0)}／归档 {st.get('archived', 0)}）、"
-                  f"场次 {s['scenes']}、战斗 {s['combat']}")
+                  f"场次 {s['scenes']}、地点 {s['locations']}、事实 {s['facts']}、标记 {s['flags']}、"
+                  f"招式 {s['skills']}、敌人 {s['foes']}")
             if rules is None:
                 print('（没读到 rules.json，规则映射这一项没查）')
         print('通过' if ok else ('有警告（--strict 下不算通过）' if not errors else f'不通过：{len(errors)} 条错误、{len(warns)} 条警告'))

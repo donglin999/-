@@ -19,9 +19,10 @@ import sys
 from pathlib import Path
 
 GRAPH_REL = 'docs/graph/graph.json'
-ID_RE = re.compile(r'^(char|look|asset|scene|skill|fact):[A-Za-z0-9][A-Za-z0-9._:-]*$')
+ID_RE = re.compile(r'^(char|look|asset|scene|skill|fact|flag|place|faction|foe):[A-Za-z0-9][A-Za-z0-9._:-]*$')
 PREFIX = {'characters': 'char', 'looks': 'look', 'assets': 'asset', 'scenes': 'scene',
-          'combat': 'skill', 'facts': 'fact'}
+          'skills': 'skill', 'foes': 'foe', 'facts': 'fact',
+          'locations': 'place', 'factions': 'faction', 'flags': 'flag'}
 STATUSES = ('active', 'stale', 'archived')
 ROLES = ('master', 'derived', 'reference')
 KINDS = ('portrait', 'expression', 'chibi', 'walk', 'battle', 'menu', 'title',
@@ -168,8 +169,14 @@ def validate(graph, base, rules=None):
     looks = graph.get('looks', {})
     assets = graph.get('assets', {})
     scenes = graph.get('scenes', {})
-    combat = graph.get('combat', {})
     facts = graph.get('facts', {})
+    world = graph.get('world') or {}
+    combat = graph.get('combat') or {}
+    skills = combat.get('skills') or {}
+    foes = combat.get('foes') or {}
+    locations = world.get('locations') or {}
+    flags = world.get('flags') or {}
+    wtypes = set(combat.get('weapon_types') or [])
 
     def err(code, target, msg):
         issues.append(Issue('错误', code, target, msg))
@@ -178,10 +185,15 @@ def validate(graph, base, rules=None):
         issues.append(Issue('警告', code, target, msg))
 
     # ---- id 格式 ----
-    for coll, prefix in PREFIX.items():
-        for k in graph.get(coll, {}):
+    for coll, prefix, label in (
+            (chars, 'char', 'characters'), (looks, 'look', 'looks'), (assets, 'asset', 'assets'),
+            (scenes, 'scene', 'scenes'), (facts, 'fact', 'facts'), (skills, 'skill', 'combat.skills'),
+            (foes, 'foe', 'combat.foes'), (locations, 'place', 'world.locations'),
+            (world.get('factions') or {}, 'faction', 'world.factions'),
+            (flags, 'flag', 'world.flags')):
+        for k in coll:
             if not k.startswith(prefix + ':') or not ID_RE.match(k):
-                err('E-ID', k, f'{coll} 的 id 要以 "{prefix}:" 开头，只用字母、数字和 . _ : -（例：{prefix}:ye-heng）')
+                err('E-ID', k, f'{label} 的 id 要以 "{prefix}:" 开头，只用字母、数字和 . _ : -（例：{prefix}:ye-heng）')
 
     # ---- 角色 ----
     alias_owner = {}
@@ -287,11 +299,22 @@ def validate(graph, base, rules=None):
             if not ok:
                 warn('W-DERIVED-CHAIN', aid, f'是 active 的派生件，但追不到母图 {master_id}')
 
-    # ---- 剧情（第 2 期） ----
+    # ---- 剧情与世界（第 2 期） ----
     for sid, sc in scenes.items():
+        p = sc.get('place')
+        if p and locations and p not in locations:
+            err('E-SCENE-PLACE', sid, f'地点 {p} 没在 world.locations 登记')
+        for p2 in sc.get('places') or []:
+            if locations and p2 not in locations:
+                err('E-SCENE-PLACE', sid, f'地点 {p2} 没在 world.locations 登记')
+        for f in (sc.get('requires') or []) + (sc.get('fact_requires') or []) + (sc.get('skill_requires') or []):
+            if flags and f not in flags:
+                err('E-SCENE-FLAG', sid, f'前置标记 {f} 没在 world.flags 登记')
         for entry in sc.get('cast', []):
             cid, lid = entry.get('character'), entry.get('look')
-            if cid not in chars:
+            if not cid and not entry.get('actor'):
+                err('E-SCENE-CAST', sid, 'cast 条目既没有 character 也没有 actor')
+            if cid and cid not in chars:
                 err('E-SCENE-CHAR', sid, f'cast 里的角色 {cid} 不存在')
             if lid and lid not in looks:
                 err('E-SCENE-LOOK', sid, f'cast 里的外观 {lid} 不存在')
@@ -308,18 +331,33 @@ def validate(graph, base, rules=None):
             if facts and f not in facts:
                 err('E-SCENE-FACT', sid, f'引用了不存在的事实 {f}')
 
-    # ---- 战斗（第 3 期） ----
-    for kid, k in combat.items():
-        cid = k.get('character')
-        if cid and cid not in chars:
-            err('E-COMBAT-CHAR', kid, f'character 指向不存在的角色 {cid}')
-        for field in ('icon', 'vfx'):
-            ref = k.get(field)
-            if ref and ref not in assets:
-                err('E-COMBAT-' + field.upper(), kid, f'{field} 指向不存在的素材 {ref}')
+    # ---- 战斗与数值（第 3 期） ----
+    for kid, k in skills.items():
+        for o in k.get('owners') or []:
+            if o not in chars:
+                err('E-COMBAT-OWNER', kid, f'owners 里的角色 {o} 不存在')
+        icon = k.get('icon_sheet')
+        if icon and icon not in assets:
+            err('E-COMBAT-ICON', kid, f'icon_sheet 指向不存在的素材 {icon}')
+        vfx = k.get('vfx')
+        if vfx and vfx not in assets:
+            err('E-COMBAT-VFX', kid, f'vfx 指向不存在的素材 {vfx}')
+        if wtypes and k.get('type') and k['type'] not in wtypes:
+            warn('W-COMBAT-TYPE', kid, f'招式类型 {k["type"]} 不在 WTYPES 里')
         sref = k.get('unlock_scene')
         if sref and sref not in scenes:
             err('E-COMBAT-SCENE', kid, f'unlock_scene 指向不存在的场次 {sref}')
+        cid = k.get('character')
+        if cid and cid not in chars:
+            err('E-COMBAT-CHAR', kid, f'character 指向不存在的角色 {cid}')
+    for fid, f in foes.items():
+        for w in f.get('weak') or []:
+            if wtypes and w not in wtypes:
+                warn('W-FOE-TYPE', fid, f'弱点 {w} 不在 WTYPES 里')
+    for cid, c in chars.items():
+        for s in (c.get('combat') or {}).get('skills') or []:
+            if s not in skills:
+                err('E-COMBAT-SKILL', cid, f'角色武学里的 {s} 在 combat.skills 里没有定义')
 
     # ---- 规则映射 ----
     if rules is not None:
@@ -338,11 +376,17 @@ def summary(graph):
     st = {'active': 0, 'stale': 0, 'archived': 0}
     for a in graph.get('assets', {}).values():
         st[a.get('status')] = st.get(a.get('status'), 0) + 1
+    combat = graph.get('combat') or {}
+    world = graph.get('world') or {}
     return {
         'characters': len(graph.get('characters', {})),
         'looks': len(graph.get('looks', {})),
         'assets': len(graph.get('assets', {})),
         'assets_by_status': st,
         'scenes': len(graph.get('scenes', {})),
-        'combat': len(graph.get('combat', {})),
+        'facts': len(graph.get('facts', {})),
+        'flags': len(world.get('flags', {})),
+        'locations': len(world.get('locations', {})),
+        'skills': len(combat.get('skills', {})),
+        'foes': len(combat.get('foes', {})),
     }

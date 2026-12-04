@@ -1,6 +1,6 @@
 {
  "schema": "xiaojianghu-graph/1",
- "version": "graph-20261204.1",
+ "version": "graph-20261204.3",
  "updated": "2026-12-04",
  "path_base": "../../..",
  "about": "小江湖知识图谱真相库。字段说明见 docs/graph/README.md；校验：python3 xiaojianghu/tools_graph/check_graph.py；开工查询：python3 xiaojianghu/tools_graph/brief.py <角色>。",
@@ -333,7 +333,19 @@
    "atlas": "pei-zhigu",
    "faction": "independent",
    "type": "companion",
-   "looks": []
+   "looks": [],
+   "combat": {
+    "weapon": null,
+    "attack": "护书轻触",
+    "skills": [],
+    "stats": {
+     "str": 1,
+     "con": 3,
+     "agi": 3,
+     "wil": 5,
+     "wis": 7
+    }
+   }
   },
   "char:qi-zheng": {
    "name": "戚铮",
@@ -459,7 +471,24 @@
    "atlas": "su-zhi",
    "faction": "white-heron",
    "type": "companion",
-   "looks": []
+   "looks": [],
+   "combat": {
+    "weapon": "暗器",
+    "attack": "飞针",
+    "skills": [
+     "skill:jinzhen",
+     "skill:huichun",
+     "skill:baicao",
+     "skill:dingshen"
+    ],
+    "stats": {
+     "str": 3,
+     "con": 4,
+     "agi": 6,
+     "wil": 6,
+     "wis": 6
+    }
+   }
   },
   "char:tang-zhaoxue": {
    "name": "唐照雪",
@@ -627,7 +656,22 @@
    "looks": [
     "look:ye-heng:opening"
    ],
-   "bible": "xiaojianghu/bible/人物/叶蘅.md"
+   "bible": "xiaojianghu/bible/人物/叶蘅.md",
+   "combat": {
+    "weapon": "暗器",
+    "attack": "药针",
+    "skills": [
+     "skill:huichun",
+     "skill:baicao"
+    ],
+    "stats": {
+     "str": 3,
+     "con": 4,
+     "agi": 5,
+     "wil": 5,
+     "wis": 6
+    }
+   }
   },
   "char:yin-hongying": {
    "name": "殷红缨",
@@ -638,7 +682,21 @@
    "atlas": "yin-hongying",
    "faction": "guiyun",
    "type": "companion",
-   "looks": []
+   "looks": [],
+   "combat": {
+    "weapon": "剑",
+    "attack": "软剑",
+    "skills": [
+     "skill:liuye"
+    ],
+    "stats": {
+     "str": 6,
+     "con": 4,
+     "agi": 8,
+     "wil": 5,
+     "wis": 5
+    }
+   }
   },
   "char:zhaochuan-npc-0": {
    "name": "顾行简",
@@ -1068,8 +1126,3302 @@
    "look": "look:xu-lingyi:opening",
    "version": "v7-20261017",
    "notes": "2026-11-23 定稿之前的版本，不要当参考"
+  },
+  "asset:ui.skill-icons": {
+   "path": "xiaojianghu-godot/game/assets/production/icons-and-props/i_qh_items_v4_20261030.webp",
+   "kind": "icon",
+   "slot": "icon",
+   "role": "reference",
+   "status": "active",
+   "version": "icons-v4-20261030",
+   "notes": "技能图标图集；格子见各招式的 icon_cell（menu-icons.json，cell=192）"
+  },
+  "asset:fx.skill.fuhu": {
+   "path": "xiaojianghu-godot/game/assets/fx/skills/fuhu.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "baked-fuhu",
+   "notes": "招式「fuhu」命中成品图集，4 帧"
+  },
+  "asset:fx.skill.hulu": {
+   "path": "xiaojianghu-godot/game/assets/fx/skills/hulu.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "baked-qh_hulu_staff",
+   "notes": "招式「qh_hulu_staff」命中成品图集，4 帧"
+  },
+  "asset:fx.hit.staff": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/staff.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-棍",
+   "notes": "通用「棍」命中图集，4 帧"
+  },
+  "asset:fx.hit.blade": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/blade.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-刀",
+   "notes": "通用「刀」命中图集，4 帧"
+  },
+  "asset:fx.hit.bite": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/bite.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-咬",
+   "notes": "通用「咬」命中图集，4 帧"
+  },
+  "asset:fx.hit.fist": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/fist.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-拳",
+   "notes": "通用「拳」命中图集，4 帧"
+  },
+  "asset:fx.hit.sword": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/sword.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-剑",
+   "notes": "通用「剑」命中图集，4 帧"
+  },
+  "asset:fx.hit.needle": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/needle.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-暗器",
+   "notes": "通用「暗器」命中图集，4 帧"
+  },
+  "asset:fx.hit.rooster": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/rooster.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-啄",
+   "notes": "通用「啄」命中图集，4 帧"
+  },
+  "asset:fx.hit.snake": {
+   "path": "xiaojianghu-godot/game/assets/fx/hits/snake.png",
+   "kind": "vfx",
+   "slot": "vfx",
+   "role": "reference",
+   "status": "active",
+   "version": "hit-毒",
+   "notes": "通用「毒」命中图集，4 帧"
   }
  },
- "scenes": {},
- "combat": {}
+ "scenes": {
+  "scene:gn_cook": {
+   "name": "照着书做的饭",
+   "place": "place:bookhouse_inside",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    10,
+    11
+   ],
+   "requires": [],
+   "fact_requires": [
+    "flag:gn_lamp_seen"
+   ],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 3,
+   "status": "候选修订",
+   "intent": "2026-10-21 按新人设重做（人物卡第〇、三节；戏眼卡 briefs/pei-redo-brief.json）：她照着父亲递的书做饭；父亲只会教书（半句“她娘在的话”）；师母送现成的；她第一次照着人学、记在自己的本子上；伏笔：镜片只有",
+   "cast": [
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "peishu"
+    }
+   ]
+  },
+  "scene:gn_depart": {
+   "name": "六十年前的汉皋",
+   "place": "place:courtyard",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    19,
+    19
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "2026-10-21 按新人设重做（人物卡第〇、三节；戏眼卡 briefs/pei-redo-brief.json）：三条伏笔汇合（交稿、配镜片、看堤）；她背的是六十年前的城志；小师叔一句愧；师母塞干粮；裴述递空册子“这回，记你自己看见的”",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "peishu"
+    },
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "yin",
+     "character": "char:yin-hongying"
+    },
+    {
+     "actor": "shimu"
+    },
+    {
+     "actor": "man"
+    }
+   ]
+  },
+  "scene:gn_eyes": {
+   "name": "gn_eyes",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gn_lamp": {
+   "name": "隔溪的灯",
+   "place": "place:bookhouse_inside",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    4,
+    11
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "observation",
+   "amount": 3,
+   "status": "候选修订",
+   "intent": "初见只使用小豆确实能知道的新弟子消息，写字异样由知古现场看见。",
+   "cast": [
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "peishu"
+    }
+   ]
+  },
+  "scene:gn_letter": {
+   "name": "替人写家书",
+   "place": "place:terraces",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    13,
+    14
+   ],
+   "requires": [],
+   "fact_requires": [
+    "flag:gn_lamp_seen"
+   ],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 3,
+   "status": "候选修订",
+   "intent": "2026-10-21 按新人设重做（人物卡第〇、三节；戏眼卡 briefs/pei-redo-brief.json）：佃户老伯托她给在汉皋修堤的儿子写信，她写成尺牍骈文；改成老伯原话；第一次接住道谢；伏笔：书上河湾那道堤。",
+   "cast": [
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "neighbor"
+    }
+   ]
+  },
+  "scene:gn_spring": {
+   "name": "书上的泉",
+   "place": "place:terraces",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    5,
+    11
+   ],
+   "requires": [],
+   "fact_requires": [
+    "flag:gn_lamp_seen"
+   ],
+   "skill_requires": [],
+   "gain": "observation",
+   "amount": 3,
+   "status": "候选修订",
+   "intent": "2026-10-21 按新人设重做（人物卡 companions/pei-zhigu-valley.md 第〇、三节；戏眼卡 briefs/pei-redo-brief.json）：她只查书不问人，泉成了将军的地盘；第一次在书边添亲眼所见，",
+   "cast": [
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "goose"
+    }
+   ]
+  },
+  "scene:gn_winter": {
+   "name": "gn_winter",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gn_ye_ink": {
+   "name": "gn_ye_ink",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gn_yin_book": {
+   "name": "gn_yin_book",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_autumn_sun": {
+   "name": "gs_autumn_sun",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_bamboo_sword": {
+   "name": "gs_bamboo_sword",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_bandage": {
+   "name": "gs_bandage",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_bandit_truth": {
+   "name": "gs_bandit_truth",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_calligraphy": {
+   "name": "gs_calligraphy",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_chess": {
+   "name": "gs_chess",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_dou_letter": {
+   "name": "gs_dou_letter",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_dou_nap": {
+   "name": "gs_dou_nap",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_drying_herbs": {
+   "name": "gs_drying_herbs",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_dummy_arm": {
+   "name": "gs_dummy_arm",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_escort_flag": {
+   "name": "gs_escort_flag",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_fang_morning": {
+   "name": "gs_fang_morning",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_fang_rehab": {
+   "name": "gs_fang_rehab",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_fireflies": {
+   "name": "gs_fireflies",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_fishing": {
+   "name": "gs_fishing",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_goose_missing": {
+   "name": "gs_goose_missing",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_herb_hunt": {
+   "name": "gs_herb_hunt",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_kite": {
+   "name": "gs_kite",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_new_year_goods": {
+   "name": "gs_new_year_goods",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_night_reading": {
+   "name": "gs_night_reading",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_old_manual": {
+   "name": "gs_old_manual",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_pickles": {
+   "name": "gs_pickles",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_rations": {
+   "name": "gs_rations",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_roof_wine": {
+   "name": "gs_roof_wine",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_snow_roof": {
+   "name": "gs_snow_roof",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_stolen_wine": {
+   "name": "gs_stolen_wine",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_sword_tassel": {
+   "name": "gs_sword_tassel",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_waterwheel": {
+   "name": "gs_waterwheel",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_winter_garden": {
+   "name": "gs_winter_garden",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gs_ye_letter": {
+   "name": "gs_ye_letter",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_bamboo_wolves": {
+   "name": "竹径的狼",
+   "place": "place:bamboo_path",
+   "places": null,
+   "time": "dusk",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    6,
+    11
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "observation",
+   "amount": 3,
+   "status": "候选修订",
+   "intent": "小豆会剑且先入门，不能全场只躲在新师弟背后；两人协作逼退狼或退上高处。",
+   "cast": [
+    {
+     "actor": "dou"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    }
+   ]
+  },
+  "scene:gy_brother_hurt": {
+   "name": "gy_brother_hurt",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_dou_feed": {
+   "name": "gy_dou_feed",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_dou_runaway": {
+   "name": "gy_dou_runaway",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_fang_back": {
+   "name": "gy_fang_back",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_fang_leaves": {
+   "name": "gy_fang_leaves",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_fang_spar": {
+   "name": "gy_fang_spar",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_fist_or_sword": {
+   "name": "gy_fist_or_sword",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_go_in_stead": {
+   "name": "gy_go_in_stead",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_goose_steps": {
+   "name": "gy_goose_steps",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_l02": {
+   "name": "gy_l02",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_ledger": {
+   "name": "gy_ledger",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_m02": {
+   "name": "信到的时候，粥还温着",
+   "place": "place:porch",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    2,
+    4
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "medical_notes",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "家乡有人继续做事，伤情只按实际分支说；先接住牵挂，再回到谷中日常。",
+   "cast": [
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    }
+   ]
+  },
+  "scene:gy_m03": {
+   "name": "先给她看",
+   "place": "place:study",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    5,
+    7
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "observation",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "保留短稿的信息层级：回信只是转述；由叶蘅读家信，萧白随后帮记问题。",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    }
+   ]
+  },
+  "scene:gy_m04": {
+   "name": "gy_m04",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_m05": {
+   "name": "gy_m05",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_m06": {
+   "name": "回来，先放下包",
+   "place": "place:courtyard",
+   "time": "day",
+   "window": [
+    13,
+    14
+   ],
+   "requires": [
+    "flag:first_delivery"
+   ],
+   "fact_requires": [
+    "flag:first_delivery"
+   ],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 2,
+   "kind": "培养事件",
+   "status": "候选修订",
+   "intent": "师父听到实际经历后才点评，把路上问题接回练习。",
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    }
+   ]
+  },
+  "scene:gy_m07": {
+   "name": "帖子上有几件不同的事",
+   "place": "place:study",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    15,
+    16
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "邀请从汉皋实际端阳活动出发；每个人听到的信息足以支持自己的选择。",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    }
+   ]
+  },
+  "scene:gy_m08": {
+   "name": "送到城门",
+   "place": "place:porch",
+   "time": "day",
+   "window": [
+    19,
+    19
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "observation",
+   "amount": 2,
+   "kind": "培养事件",
+   "status": "候选修订",
+   "intent": "出发安排短而具体，参与名单包括知古；不重复送行场，不把同伴变成永久跟班。",
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "yin",
+     "character": "char:yin-hongying"
+    }
+   ]
+  },
+  "scene:gy_man_herbs": {
+   "name": "gy_man_herbs",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_mid_autumn": {
+   "name": "gy_mid_autumn",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_new_year": {
+   "name": "gy_new_year",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_new_year_dawn": {
+   "name": "gy_new_year_dawn",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_night_return": {
+   "name": "gy_night_return",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_noodles": {
+   "name": "拜师面",
+   "place": "place:kitchen",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    0,
+    4
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "采用398字编辑短稿。小豆十四岁，先入门的师兄架子与让破口碗形成反差；规矩由师母主动说。",
+   "cast": [
+    {
+     "actor": "hero_short",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "shimu"
+    },
+    {
+     "actor": "dou"
+    },
+    {
+     "actor": "man"
+    }
+   ]
+  },
+  "scene:gy_prelude_hair": {
+   "name": "gy_prelude_hair",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_prelude_stance": {
+   "name": "gy_prelude_stance",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_prelude_tour": {
+   "name": "gy_prelude_tour",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_prelude_xinfa": {
+   "name": "初识心法",
+   "place": "place:training_ground",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    0,
+    0
+   ],
+   "requires": [
+    "flag:gy_prelude_stance_seen"
+   ],
+   "fact_requires": [
+    "flag:gy_prelude_stance_seen"
+   ],
+   "skill_requires": [],
+   "gain": "breathing",
+   "amount": 4,
+   "status": "候选修订",
+   "intent": "初学只练吐故纳新篇，提问来自尝试中的不习惯，师兄弟的打趣不压过授课。",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "hero_mid",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:guiyun"
+    },
+    {
+     "actor": "zhong"
+    }
+   ]
+  },
+  "scene:gy_road_probe": {
+   "name": "gy_road_probe",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_shimu_birthday": {
+   "name": "gy_shimu_birthday",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_spar_dou": {
+   "name": "gy_spar_dou",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_spar_yin": {
+   "name": "gy_spar_yin",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_spar_zhong": {
+   "name": "二师叔试手",
+   "place": "place:training_ground",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    14,
+    16
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "foundation",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "兼容剑/拳主修；教学胜负不等于战胜师叔真实实力。",
+   "cast": [
+    {
+     "actor": "zhong"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    }
+   ]
+  },
+  "scene:gy_welcome_back": {
+   "name": "gy_welcome_back",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_y02": {
+   "name": "gy_y02",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_y03": {
+   "name": "gy_y03",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_ye_lamp": {
+   "name": "gy_ye_lamp",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_ye_mother": {
+   "name": "gy_ye_mother",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_year_exam": {
+   "name": "gy_year_exam",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_yin_bond": {
+   "name": "gy_yin_bond",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_yin_past": {
+   "name": "gy_yin_past",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_z01": {
+   "name": "gy_z01",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_z03": {
+   "name": "gy_z03",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:gy_zhong_kit": {
+   "name": "出门的家伙",
+   "place": "place:courtyard",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    16,
+    19
+   ],
+   "requires": [
+    "flag:xiangyang_invitation"
+   ],
+   "fact_requires": [
+    "flag:xiangyang_invitation"
+   ],
+   "skill_requires": [],
+   "gain": "sewing",
+   "amount": 3,
+   "status": "候选修订",
+   "intent": "师叔赠护腕保留既有赠物事实，去掉‘摔倒不至于折腕’的绝对保证。",
+   "cast": [
+    {
+     "actor": "zhong"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    }
+   ]
+  },
+  "scene:gy_zhou_test": {
+   "name": "出门前的考校",
+   "place": "place:training_ground",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    18,
+    18
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 4,
+   "status": "候选修订",
+   "intent": "考校是看实际会做什么，不把击败宗师当出行门槛；生活路线有同等可结束的考题。",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    }
+   ]
+  },
+  "scene:hg_aftercare": {
+   "name": "回信里还有别人",
+   "place": "place:porch",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    8,
+    9
+   ],
+   "requires": [
+    "flag:gy_m02_seen"
+   ],
+   "fact_requires": [],
+   "skill_requires": [],
+   "status": "新增候选",
+   "intent": "三方承担善后以署名信件呈现，村民自己也在恢复生活。",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    }
+   ]
+  },
+  "scene:hg_gate": {
+   "name": "城门在眼前",
+   "place": "place:hangao_gate",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    20,
+    20
+   ],
+   "requires": [
+    "flag:hg.pre.road_help"
+   ],
+   "fact_requires": [],
+   "skill_requires": [],
+   "status": "新增候选",
+   "intent": "将各人的目标交给汉皋T1；殷红缨送到为止，保留旧怨但不提前揭露。",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "yin",
+     "character": "char:yin-hongying"
+    }
+   ]
+  },
+  "scene:hg_pack_review": {
+   "name": "带得走的本事",
+   "place": "place:training_ground",
+   "time": "day",
+   "window": [
+    17,
+    18
+   ],
+   "requires": [
+    "flag:xiangyang_invitation",
+    "flag:gy_zhong_kit_seen"
+   ],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": null,
+   "amount": null,
+   "kind": "培养事件",
+   "status": "新增候选",
+   "intent": "装备和已学路线对应，不凭空给主角未学招式或重复赠护腕。",
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "zhong"
+    }
+   ]
+  },
+  "scene:hg_road": {
+   "name": "路上留一只手",
+   "place": "place:mountain_road",
+   "time": "day",
+   "window": [
+    20,
+    20
+   ],
+   "requires": [
+    "flag:hg.pre.farewell_seen"
+   ],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": null,
+   "amount": null,
+   "kind": "培养事件",
+   "status": "新增候选",
+   "intent": "用半日路上的小事展示培养结果，知古真正开始在队见闻。",
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "pei",
+     "character": "char:pei-zhigu"
+    },
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "yin",
+     "character": "char:yin-hongying"
+    }
+   ]
+  },
+  "scene:hg_trace_reply": {
+   "name": "先有一个能问的人",
+   "place": "place:study",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    14,
+    16
+   ],
+   "requires": [
+    "flag:first_delivery",
+    "flag:gy_m06_seen"
+   ],
+   "fact_requires": [],
+   "skill_requires": [],
+   "status": "新增候选",
+   "intent": "寻父线推进到可执行的问询地点，但不制造父亲下落。",
+   "cast": [
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    }
+   ]
+  },
+  "scene:ms_hand": {
+   "name": "ms_hand",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:ms_sleeve": {
+   "name": "ms_sleeve",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:ms_thread": {
+   "name": "ms_thread",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:my_step": {
+   "name": "my_step",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:my_twig": {
+   "name": "my_twig",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:my_wrist": {
+   "name": "my_wrist",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:mz_bucket": {
+   "name": "mz_bucket",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:mz_dummy": {
+   "name": "mz_dummy",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:mz_notch": {
+   "name": "mz_notch",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:rep_cen_gate": {
+   "name": "rep_cen_gate",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:rep_cen_pay": {
+   "name": "rep_cen_pay",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:rep_shen_sign": {
+   "name": "rep_shen_sign",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:rep_shen_stall": {
+   "name": "rep_shen_stall",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:rep_xu_note": {
+   "name": "rep_xu_note",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:rep_xu_speak": {
+   "name": "rep_xu_speak",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:visitor_songfeng_route": {
+   "name": "近路之外",
+   "place": "place:reception_corridor",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    8,
+    9
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "observation",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "介绍后再问地图；实查和听说分清，原图与抄页去向两分支一致。",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "mo_songnian",
+     "character": "char:songfeng-npc-2"
+    }
+   ]
+  },
+  "scene:visitor_whiteheron_records": {
+   "name": "纸上和送到的",
+   "place": "place:reception_corridor",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    13,
+    14
+   ],
+   "requires": [],
+   "fact_requires": [],
+   "skill_requires": [],
+   "gain": "medical_notes",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "主角问药材单上的空格，不写成不懂寄出与送达。",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "ye",
+     "character": "char:ye-heng",
+     "look": "look:ye-heng:opening"
+    },
+    {
+     "actor": "meng_zhiwei",
+     "character": "char:white-heron-npc-1"
+    }
+   ]
+  },
+  "scene:visitor_zhaochuan_greeting": {
+   "name": "礼数之外",
+   "place": "place:reception_corridor",
+   "places": null,
+   "time": "day",
+   "kind": "培养事件",
+   "first_line": null,
+   "source": "game/data/js/qh-pre-hangao-data.json",
+   "window": [
+    15,
+    17
+   ],
+   "requires": [
+    "flag:xiangyang_invitation"
+   ],
+   "fact_requires": [
+    "flag:xiangyang_invitation"
+   ],
+   "skill_requires": [],
+   "gain": "understanding",
+   "amount": 2,
+   "status": "候选修订",
+   "intent": "句意完整，按实际已学招式回答来客。",
+   "cast": [
+    {
+     "actor": "hero",
+     "character": "char:xiao-bai",
+     "look": "look:xiao-bai:opening"
+    },
+    {
+     "actor": "zhou",
+     "character": "char:guiyun-npc-0"
+    },
+    {
+     "actor": "zhaochuan_courier"
+    }
+   ]
+  },
+  "scene:ys_box_mark": {
+   "name": "ys_box_mark",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:ys_lu_rope": {
+   "name": "ys_lu_rope",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:ys_two_needles": {
+   "name": "ys_two_needles",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  },
+  "scene:ys_wine": {
+   "name": "ys_wine",
+   "place": null,
+   "places": null,
+   "time": "day",
+   "kind": "剧本段",
+   "first_line": null,
+   "source": "game/data/cultivation/scripts.json",
+   "cast": []
+  }
+ },
+ "combat": {
+  "weapon_types": [
+   "刀",
+   "剑",
+   "拳",
+   "棍",
+   "暗器",
+   "音律",
+   "阳",
+   "阴",
+   "毒",
+   "雷"
+  ],
+  "skills": {
+   "skill:baicao": {
+    "name": "百草露",
+    "type": null,
+    "target": "allies",
+    "mp": 10,
+    "fx_tier": 2,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     1,
+     6
+    ],
+    "vfx": null,
+    "owners": [
+     "char:su-zhi",
+     "char:ye-heng"
+    ],
+    "desc": "为全体同伴回复少量气血。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:bianfa": {
+    "name": "bianfa",
+    "type": "棍",
+    "target": "foes",
+    "mp": null,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     3,
+     4
+    ],
+    "vfx": "asset:fx.hit.staff",
+    "owners": [],
+    "desc": "棍劲带鞭影扫向全体敌人；BP提高本次伤害。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:bite": {
+    "name": "bite",
+    "type": "刀",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     6,
+     4
+    ],
+    "vfx": "asset:fx.hit.bite",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:blade": {
+    "name": "blade",
+    "type": "刀",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     1,
+     5
+    ],
+    "vfx": "asset:fx.hit.blade",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:coil": {
+    "name": "coil",
+    "type": "拳",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     3,
+     5
+    ],
+    "vfx": "asset:fx.hit.snake",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:dingshen": {
+    "name": "定神",
+    "type": null,
+    "target": "ally",
+    "mp": 5,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     2,
+     6
+    ],
+    "vfx": null,
+    "owners": [
+     "char:su-zhi"
+    ],
+    "desc": "令一名同伴心神安定：持续2回合：造成伤害提高30%，受到伤害降低20%；每点BP延长1回合。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:fist": {
+    "name": "fist",
+    "type": "拳",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     6,
+     3
+    ],
+    "vfx": "asset:fx.hit.fist",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:fuhu": {
+    "name": "fuhu",
+    "type": "拳",
+    "target": null,
+    "mp": null,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     7,
+     3
+    ],
+    "vfx": "asset:fx.skill.fuhu",
+    "owners": [],
+    "desc": "单体两段拳击，兼具阳性内劲；每段命中弱点均可削盾。BP增加段数。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:ghost": {
+    "name": "ghost",
+    "type": "刀",
+    "target": "foes",
+    "mp": null,
+    "fx_tier": 3,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     2,
+     5
+    ],
+    "vfx": "asset:fx.hit.blade",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:gj_h1": {
+    "name": "gj_h1",
+    "type": "暗器",
+    "target": "foes",
+    "mp": null,
+    "fx_tier": null,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": "asset:fx.hit.needle",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:guafeng": {
+    "name": "guafeng",
+    "type": "拳",
+    "target": "foes",
+    "mp": null,
+    "fx_tier": 2,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     5,
+     4
+    ],
+    "vfx": "asset:fx.hit.fist",
+    "owners": [],
+    "desc": "风雷腿势扫向全体敌人；BP提高本次伤害。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:gy_dou_basic": {
+    "name": "gy_dou_basic",
+    "type": "剑",
+    "target": "foe",
+    "mp": null,
+    "fx_tier": null,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": "asset:fx.hit.sword",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:gy_zhou_teaching": {
+    "name": "gy_zhou_teaching",
+    "type": "剑",
+    "target": "foe",
+    "mp": null,
+    "fx_tier": null,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": "asset:fx.hit.sword",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:huichun": {
+    "name": "回春散",
+    "type": null,
+    "target": "ally",
+    "mp": 6,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     0,
+     6
+    ],
+    "vfx": null,
+    "owners": [
+     "char:su-zhi",
+     "char:ye-heng"
+    ],
+    "desc": "为一名同伴回复气血。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:jingxin": {
+    "name": "jingxin",
+    "type": null,
+    "target": "self",
+    "mp": null,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     1,
+     4
+    ],
+    "vfx": null,
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:jinzhen": {
+    "name": "金针刺穴",
+    "type": "暗器",
+    "target": null,
+    "mp": 4,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     7,
+     5
+    ],
+    "vfx": "asset:fx.hit.needle",
+    "owners": [
+     "char:su-zhi"
+    ],
+    "desc": "银针点穴，并看破敌人一处弱点。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:lianhua": {
+    "name": "lianhua",
+    "type": "拳",
+    "target": null,
+    "mp": null,
+    "fx_tier": 2,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     4,
+     4
+    ],
+    "vfx": "asset:fx.hit.fist",
+    "owners": [],
+    "desc": "单体毒性掌击；目标存活时中毒3次行动，每次损失气血上限的6%。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:lick": {
+    "name": "lick",
+    "type": null,
+    "target": "ally",
+    "mp": null,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     7,
+     4
+    ],
+    "vfx": null,
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:liuye": {
+    "name": "liuye",
+    "type": "剑",
+    "target": "foes",
+    "mp": null,
+    "fx_tier": 2,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     0,
+     4
+    ],
+    "vfx": "asset:fx.hit.sword",
+    "owners": [
+     "char:yin-hongying"
+    ],
+    "desc": "柳叶般的剑势扫向全体敌人，需装备剑；BP提高本次伤害。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:palm_m": {
+    "name": "palm_m",
+    "type": "拳",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     4,
+     5
+    ],
+    "vfx": "asset:fx.hit.fist",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:peck": {
+    "name": "peck",
+    "type": "刀",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     0,
+     5
+    ],
+    "vfx": "asset:fx.hit.rooster",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:qh_hulu_staff": {
+    "name": "qh_hulu_staff",
+    "type": "棍",
+    "target": null,
+    "mp": null,
+    "fx_tier": 1,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": "asset:fx.skill.hulu",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:shuaibei": {
+    "name": "shuaibei",
+    "type": "拳",
+    "target": null,
+    "mp": null,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     2,
+     4
+    ],
+    "vfx": "asset:fx.hit.fist",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:sniff": {
+    "name": "嗅探",
+    "type": "刀",
+    "target": null,
+    "mp": 4,
+    "fx_tier": 1,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     3,
+     6
+    ],
+    "vfx": "asset:fx.hit.bite",
+    "owners": [],
+    "desc": "大黄嗅出敌人两处弱点。",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:staff": {
+    "name": "staff",
+    "type": "棍",
+    "target": null,
+    "mp": null,
+    "fx_tier": 0,
+    "icon_sheet": "asset:ui.skill-icons",
+    "icon_cell": [
+     5,
+     5
+    ],
+    "vfx": "asset:fx.hit.staff",
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:xfa_cunjin": {
+    "name": "xfa_cunjin",
+    "type": null,
+    "target": "self",
+    "mp": null,
+    "fx_tier": null,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": null,
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:xfa_jiao": {
+    "name": "xfa_jiao",
+    "type": null,
+    "target": "self",
+    "mp": null,
+    "fx_tier": null,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": null,
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   },
+   "skill:xfa_shouzhu": {
+    "name": "xfa_shouzhu",
+    "type": null,
+    "target": "self",
+    "mp": null,
+    "fx_tier": null,
+    "icon_sheet": null,
+    "icon_cell": null,
+    "vfx": null,
+    "owners": [],
+    "desc": "",
+    "source": "game/data/battle/defs.json"
+   }
+  },
+  "foes": {
+   "foe:bandit": {
+    "shield": 3,
+    "weak": [
+     "棍",
+     "拳",
+     "暗器"
+    ],
+    "drops": {
+     "bun": 25
+    },
+    "source": "game/data/battle/defs.json"
+   },
+   "foe:chief": {
+    "shield": 6,
+    "weak": [
+     "刀",
+     "暗器",
+     "阳",
+     "棍"
+    ],
+    "drops": {},
+    "source": "game/data/battle/defs.json"
+   },
+   "foe:snake": {
+    "shield": 5,
+    "weak": [
+     "刀",
+     "暗器",
+     "阳"
+    ],
+    "drops": {},
+    "source": "game/data/battle/defs.json"
+   },
+   "foe:wolf": {
+    "shield": 2,
+    "weak": [
+     "棍",
+     "刀",
+     "暗器",
+     "阳"
+    ],
+    "drops": {
+     "bun": 10
+    },
+    "source": "game/data/battle/defs.json"
+   }
+  }
+ },
+ "facts": {
+  "fact:F-0001": {
+   "id": "F-0001",
+   "text": "萧白 18 岁，从现代穿越到栖河后山，起初无剑、无武功",
+   "effective": "开始部分起",
+   "knowers": "萧白（叶蘅只知他“来历不明、口音怪”）",
+   "source": "story-atlas（xiao-bai）；2026-11-24 用户同意把括注“衣裳怪”改成“口音怪”（取消现代装：醒来就是 18 岁的身体、一身短褐、扎着的长发，他自己也纳闷，原因并入“穿越原因是长线疑问”）；2026-11-27 用户同意将开场年龄由 17 岁改为 18 岁",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0002": {
+   "id": "F-0002",
+   "text": "萧白在栖河期间借住陈伯家的空客房，不住药棚",
+   "effective": "进村第一夜起（P-03-05v2）",
+   "knowers": "全村",
+   "source": "2026-10-17 开场评审",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0003": {
+   "id": "F-0003",
+   "text": "叶家没有武谱、玉匣、药样；陈伯底单只有六只旧药罐",
+   "effective": "风起栖河对证后",
+   "knowers": "萧白、叶蘅、三方代表",
+   "source": "chapter1 对证结论",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0004": {
+   "id": "F-0004",
+   "text": "“宋先生”是乔装的裴嵩；开始部分任何角色都不知道，名条始终显示“宋先生”",
+   "effective": "开始部分起；揭开时点见第三部分",
+   "knowers": "无人（玩家只得到红绳、回纹针脚、青玉算珠等疑点）",
+   "source": "chapter1-village.md C1-00B",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0005": {
+   "id": "F-0005",
+   "text": "叶蘅的父亲温行舟多年未归，只留下几页笔记；开始部分不给出他的下落",
+   "effective": "开始部分起",
+   "knowers": "叶蘅、周砚、陈伯",
+   "source": "chapter1-village.md",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0006": {
+   "id": "F-0006",
+   "text": "剧情只分开始、培养、游历、终局四部分，不说“第几章”",
+   "effective": "全作",
+   "knowers": "—",
+   "source": "用户要求",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0007": {
+   "id": "F-0007",
+   "text": "递水时叶蘅问“你是哪儿人”，萧白三选一（记不清／说来话长／城里的楼）；只决定第一夜睡前那句心里话，并记入交接；不新增任何身世事实",
+   "effective": "开始部分·递水（P-01-11）起",
+   "knowers": "萧白、叶蘅",
+   "source": "栖河试玩版 story/01-开始/序章-递水.ink、第一夜-过夜.ink；night-script.md P-05-13",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0008": {
+   "id": "F-0008",
+   "text": "后山的狼本在北坡，那天是被山里的生人撵到采药路上的（地上有生人靴印、远处有狗叫）；叶蘅当场看出来",
+   "effective": "开始部分·遇狼（P-02）起",
+   "knowers": "叶蘅、萧白",
+   "source": "story/01-开始/序章-遇狼.ink；风起栖河北坡靴印线索（js/qihe-expansion.js）沿用",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0009": {
+   "id": "F-0009",
+   "text": "第一夜周婶托的三件小事（还碗给陈伯、去客栈取布、给村南老人送药并带回竹篮）都可以不做，做了也不给钱；交差时周婶看萧白手上遇狼擦破的口子，给一盒金创药（关照，不是工钱）；过夜时没办完的由周婶收尾（她说明早自己跑一趟）",
+   "effective": "第一夜",
+   "knowers": "萧白、周婶",
+   "source": "story/01-开始/第一夜-周婶托付.ink、第一夜-过夜.ink；2026-10-29 改：已批准剧本交差时本就给药并说“抹手上那道口子”，事实跟着剧本改；受影响：第一夜-周婶托付、第一夜-过夜（用户授权 Claude 代批，评审台“第一夜”）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0010": {
+   "id": "F-0010",
+   "text": "周砚在开始部分以温行舟早年旧友的身份来栖河打听他的下落，此时不是正道盟的人；第一夜得知家里只剩阿蘅，没去打扰，说明日再登门",
+   "effective": "第一夜（P-S1）起",
+   "knowers": "周砚、陈伯（萧白可旁听）",
+   "source": "story/01-开始/第一夜-还碗.ink；prologue-village.md P-S1；cast.md",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0011": {
+   "id": "F-0011",
+   "text": "第一夜村里的三条传话：有人打听温家功法（周砚）；乌魁手下的帮众在客栈说叶家缺钱、肯卖旧玉匣（他不知道是谁散的话）；采办随从连药棚在哪儿都还在问路，就说叶家的药早验过了，差役不肯替他签字。三条都只是传话，萧白听没听到分别记录",
+   "effective": "第一夜",
+   "knowers": "萧白（按实际旁听）、叶蘅（听萧白转述）",
+   "source": "story/01-开始/第一夜-还碗.ink、第一夜-取布.ink、第一夜-送药.ink；prologue-village.md P-S2、P-S3",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0012": {
+   "id": "F-0012",
+   "text": "叶蘅的母亲已经不在了；母亲收东西的规矩是常用的放左边、旧的放底下，结打在外面。叶蘅的父亲也懂医，但更常练武，他留下的笔记叶蘅不全看得懂；每逢有人过村她都要问一声父亲的消息",
+   "effective": "第一夜（P-04）起",
+   "knowers": "叶蘅（萧白听她说）",
+   "source": "story/01-开始/第一夜-收药箱.ink；opening-voice-plan.md P-04-10",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0013": {
+   "id": "F-0013",
+   "text": "第一夜叶家门缝夹着一张无落款的字条「闻家中有旧物可售，明日愿来一看。」；叶蘅只托陈伯卖过几只破药罐，那个药商修屋时认过罐底的款、问过是不是温家的东西；字条和药箱都由叶蘅收着，次日早上她要自己去问药商，萧白陪同",
+   "effective": "第一夜（P-05）起",
+   "knowers": "叶蘅、萧白、周婶、陈伯",
+   "source": "story/01-开始/第一夜-过夜.ink；handoff noteOwner/relicOwner=叶蘅",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0014": {
+   "id": "F-0014",
+   "text": "【作废 2026-11-24：用户取消现代装和手机，萧白醒来身上就没有任何现代物品；对应台词 P-03-12-result 已删、P-05-12 已改】原文：萧白的手机在栖河没有信号；进村时还剩一半电，第一夜关机省电（2026-10-19 按 F-0021 修正）；现代衣服和手机包起来随身留着",
+   "effective": "—",
+   "knowers": "—",
+   "source": "story/01-开始/序章-进村第一夜.ink（P-03-12-result）、第一夜-过夜.ink（P-05-12）",
+   "locked": "否（已作废）",
+   "retired": true
+  },
+  "fact:F-0015": {
+   "id": "F-0015",
+   "text": "栖河村方位（村中路牌）：西北叶家、东北陈伯家、东边临河药铺、西南客栈、南边村口人家",
+   "effective": "开始部分",
+   "knowers": "全村",
+   "source": "js/qihe-map-trial.js 路牌；story/01-开始/第一夜-村中查看.ink",
+   "locked": "否（待用户确认：路牌写客栈在西南，opening-spatial-delivery.md 写“东南客栈大门”，扩展后取布又在南村口外院）",
+   "retired": false
+  },
+  "fact:F-0016": {
+   "id": "F-0016",
+   "text": "第一夜周婶托小事，是在进村当晚、吃完饭后（萧白刚说过“明儿有什么活，您叫我”，周婶说“用不着等明儿”）。`bible/人物/周婶.md` 写的“第二天托他跑腿”与游戏不符，应改为“进村当晚”",
+   "effective": "第一夜",
+   "knowers": "萧白、周婶",
+   "source": "第一夜-周婶托付.ink P-S0-01（原暂号 待-第一夜-1）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0017": {
+   "id": "F-0017",
+   "text": "周婶的竹篮放在村南老人家，是让老人帮着绑松了的提手；萧白送药时把它带回",
+   "effective": "第一夜",
+   "knowers": "周婶、村口老人、萧白",
+   "source": "第一夜-周婶托付.ink P-S3-01；第一夜-送药.ink P-S3-07、P-S3-13（原暂号 待-第一夜-2）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0018": {
+   "id": "F-0018",
+   "text": "周砚在陈伯家问阿蘅在哪，陈伯没告诉他，只让他明天当面问；周砚说明日再登门（补充 F-0010）",
+   "effective": "第一夜（P-S1）",
+   "knowers": "周砚、陈伯（萧白可旁听）",
+   "source": "第一夜-还碗.ink P-S1-14、P-S1-15（原暂号 待-第一夜-3）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0019": {
+   "id": "F-0019",
+   "text": "过夜时陈伯（不论萧白有没有旁听）都会主动告诉叶蘅“今晚我那儿来了个外乡客，说是行舟早年的朋友，明儿来看你”；若萧白旁听过，收药箱时（选问父亲）他也会先说，叶蘅想当晚就去，被劝住。“功法”二字只有旁听过的萧白会提。叶蘅因此在第一夜就知道有人要来问父亲的事",
+   "effective": "第一夜（P-04、P-05）",
+   "knowers": "叶蘅、萧白、陈伯",
+   "source": "第一夜-收药箱.ink P-04-A02-heard 起；第一夜-过夜.ink P-05-Q104（原暂号 待-第一夜-4）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0020": {
+   "id": "F-0020",
+   "text": "过夜那段：萧白在陈伯家客房准备睡下时，陈伯喊他一起把一捆绳扛到叶家（叶蘅捆药筛用）；周婶同时来送热水，进门时没留意门缝。字条是叶蘅在门缝里发现的（补充 F-0013）",
+   "effective": "第一夜（P-05）",
+   "knowers": "萧白、叶蘅、周婶、陈伯",
+   "source": "第一夜-过夜.ink P-05-call、P-05-00、P-05-01（原暂号 待-第一夜-5）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0021": {
+   "id": "F-0021",
+   "text": "【作废 2026-11-24：用户取消现代装和手机，没有换衣、没有手机电量这回事】原文：手机电量：进村换衣时“还剩一半电”（序章-进村第一夜提案 P-03-12-result），睡前关机是为了省电，不再说“电快没了”（修正 F-0014 的“电快用完”）",
+   "effective": "—",
+   "knowers": "—",
+   "source": "第一夜-过夜.ink P-05-12（原暂号 待-第一夜-6）",
+   "locked": "否（已作废）",
+   "retired": true
+  },
+  "fact:F-0022": {
+   "id": "F-0022",
+   "text": "叶蘅第一夜就叮嘱周婶“明早药棚给病人的药先别让人搬”（萧白转述征药随从的话时）",
+   "effective": "第一夜（P-05，按旁听）",
+   "knowers": "叶蘅、周婶",
+   "source": "第一夜-过夜.ink P-05-Q302（原暂号 待-第一夜-7）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0023": {
+   "id": "F-0023",
+   "text": "村南老人听到“叶家的药早验过了”，是下午那个采办随从在他家门口问路、跟差役拌嘴时说的（原写“在河埠桥头歇脚时听见”，与他腿脚不便矛盾；`bible/人物/村口老人.md` 需同步）",
+   "effective": "第一夜（P-S3）",
+   "knowers": "村口老人、萧白（按旁听）",
+   "source": "第一夜-送药.ink P-S3-09、P-S3-11（原暂号 待-第一夜-8）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0024": {
+   "id": "F-0024",
+   "text": "温行舟的离开，台词统一说“出门好些年，再没回来过”，不说“走了”（避免读成去世；F-0005 不变）",
+   "effective": "开始部分",
+   "knowers": "—",
+   "source": "第一夜-还碗.ink P-S1-12；第一夜-收药箱.ink P-04-A03（原暂号 待-第一夜-9）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0025": {
+   "id": "F-0025",
+   "text": "第一夜过后的早上，叶蘅带萧白去南村口药摊问药商；药商只认“罐底是温家旧款”这句是他嘴快说出去的，递字条的人穿黑衣、没留名字",
+   "effective": "风起栖河·次日药摊（C1-00）",
+   "knowers": "叶蘅、萧白、药商、陆衡",
+   "source": "story/01-开始/风起-次日药摊.ink（原暂号 FQ-1）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0026": {
+   "id": "F-0026",
+   "text": "宋先生托萧白记下进村的人：谁、几个、站在哪、开口要什么；诱饵是“沿路替叶蘅打听她父亲的下落”；叮嘱先别告诉叶蘅。萧白可以答应（直接答应或先问一句再答应），也可以拒绝；拒绝的不给谢礼，后面两段后山回话和路口数人都不出现",
+   "effective": "C1-00B",
+   "knowers": "萧白、宋先生（叶蘅在对证时才可能知道，见 told_about_stranger）",
+   "source": "story/01-开始/风起-竹匾.ink（原暂号 FQ-2）；2026-10-29 改：10-21 起托付可拒绝，照现行分支写；受影响：风起-竹匾、风起-后山回话一／二、三方-装卸路（用户授权 Claude 代批，评审台“风起剧情”）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0027": {
+   "id": "F-0027",
+   "text": "宋先生留下的疑点只有这些，剧本里任何人都不解释、不点破：衣领下一截红绳，打的是死结、两个绳头燎成黑疙瘩，这种收法只有他会（来历只在作者层，见 song-red-cord-foreshadow.md）；在竹匾那场见过他的萧白都看到了这个结，没见过他的后面不出现红绳；叫得出“徐令仪”；听到周先生时停手、说出“周砚”；知道萧白没说过的“装卸侧口”；听说三家都疑萧白时半天不说话；青绫行衣衣襟里一段回纹针脚；乌木算珠正中一颗青玉珠，像他红绳底下坠的那块；第三夜后不再出现，倒木木缝里留一截同样燎头的死结红绳。唯一例外：归烬堂支线结局 3（借刀）里，萧白在灯四对蔺晦之指认“是后山的宋先生在牵线”，凭的是行为证据（他问起萧白没说过的“装卸侧口”、脚夫天亮在倒木见他）；这只点破“侧口”一条、只说到“在牵线”，不说他是谁；红绳、回纹针脚、青玉算珠等身份疑点仍谁都不解释（F-0004 不变）",
+   "effective": "C1-00B～C1-10；例外一句在灯四，第三天上午",
+   "knowers": "萧白（看见；在竹匾见过他的都认得燎头结）；玩家；例外一句的知情人：萧白、蔺晦之（结局 3）",
+   "source": "风起-竹匾.ink、风起-后山回话一.ink、风起-后山回话二.ink、风起-红绳.ink（原暂号 FQ-3）；song-red-cord-foreshadow.md、qihe-mojiao-observer-sideline.md 第四节（2026-10-23 用户确认：“F-0027 按拟改文改，红绳燎头死结和第 25 条的放宽一起改”）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0028": {
+   "id": "F-0028",
+   "text": "叶家药箱夹层里只有母亲手写的一张药签（续脉散，治伤）和底布上一个方形空压痕；父亲笔记一页边角写着「归元」，后文不在。叶蘅在离村当天（傍晚离村前）当着萧白第一次拆开夹层",
+   "effective": "C1-03",
+   "knowers": "叶蘅、萧白",
+   "source": "story/01-开始/风起-收拾药箱.ink（原暂号 FQ-4）；2026-10-29 改：剧本拆完就说“今晚就走”，事实原写“前一天”差一天；受影响：风起-收拾药箱、三方-对证（叶蘅改说“昨天”）（用户授权 Claude 代批，评审台“风起剧情”）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0029": {
+   "id": "F-0029",
+   "text": "起火当夜众人从西田埂撤到邻村；萧白跟叶蘅救出陈伯，陈伯只是手上擦伤，药车由陆衡推出（2026-11-02 去掉救人／护车二选一，“选护车时伤了腿”一支废止；2026-11-11 同步）",
+   "effective": "C1-05～C1-06",
+   "knowers": "在场众人",
+   "source": "story/01-开始/风起-起火.ink、风起-守路.ink（原暂号 FQ-5）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0030": {
+   "id": "F-0030",
+   "text": "周砚在山里有个院子，主动让叶蘅、萧白先去住，不以拜师为条件；客院西间给萧白、东间给叶蘅，厨房在中间",
+   "effective": "C1-08～C1-11",
+   "knowers": "周砚、叶蘅、萧白",
+   "source": "story/01-开始/风起-商量去处.ink、风起-山居.ink（原暂号 FQ-6）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0031": {
+   "id": "F-0031",
+   "text": "（2026-10-29 废止，并入 F-0043：“风起-村口问讯”10-21 已删，周砚第一次对叶蘅自报在徐令仪上门那场）~~周砚第一次见叶蘅时说的是“早年认得你父亲温行舟、这回来问他的消息”；他自己也好些年没有温行舟的信~~",
+   "effective": "—",
+   "knowers": "—",
+   "source": "story/01-开始/风起-村口问讯.ink（已删）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0032": {
+   "id": "F-0032",
+   "text": "三方各自拿着一张经本门渠道转来的附页：徐令仪的说叶家同意把医武谱交正道盟保管；岑霜的（堂里传讯）说玉匣是归烬堂旧物、叶家愿交还、正道盟要趁夜接走；沈雁回的（采办队转来）说叶家药箱里的续脉散已验过能延寿、叶家三天前在河埠当着采办的面答应交一份药样（叶蘅那天一整天在药棚换药）。三张都引“叶家旧药罐第十七号收货单”",
+   "effective": "风起栖河第一、二日起",
+   "knowers": "三人各只知道自己那张；对证时互相摊开",
+   "source": "story/01-开始/三方-徐令仪上门.ink、三方-装卸路.ink、三方-对证.ink；opening-three-representatives.md（原暂号 三方-01）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0033": {
+   "id": "F-0033",
+   "text": "第三日午后，三人又各收到一张补来的附页，都约第三夜戌时、药棚装卸侧口（交谱／还匣／叶家要从侧口避开查验）；三人在侧口撞到一处时才当众说出来",
+   "effective": "第三夜起",
+   "knowers": "三方、叶蘅、萧白",
+   "source": "story/01-开始/三方-侧口对峙.ink（原暂号 三方-02）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0034": {
+   "id": "F-0034",
+   "text": "第十七号原底单在陈伯布包里，只记“旧药罐六只”；对证时由周婶取出、当众看过后陈伯收回",
+   "effective": "对证（起火次日清晨，邻村）起",
+   "knowers": "三方、叶蘅、陈伯、周婶、萧白",
+   "source": "story/01-开始/三方-对证.ink；与 F-0003 一致（原暂号 三方-03）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0035": {
+   "id": "F-0035",
+   "text": "对证在起火后的次日清晨、撤到邻村的落脚处进行，不在药棚（原 JS 字幕写“药棚院中”，与主线 go('refuge') 不符，本批改为邻村）",
+   "effective": "起火次日",
+   "knowers": "—",
+   "source": "story/01-开始/三方-对证.ink；js/qihe-chapter.js evidenceBody()（原暂号 三方-04）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0036": {
+   "id": "F-0036",
+   "text": "叶蘅给沈雁回看过母亲药箱夹层里的那张药签（母亲写的用处是治跌打伤筋），原件仍由叶蘅收着；父亲的笔记不给任何一方看",
+   "effective": "对证起",
+   "knowers": "三方、叶蘅、萧白",
+   "source": "story/01-开始/三方-对证.ink（原暂号 三方-05）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0037": {
+   "id": "F-0037",
+   "text": "对证后：徐令仪收回封存，认下护院拔刀和自己下令守路；岑霜认下管束乌魁，烧了谁家的东西归烬堂赔；沈雁回认下没问大夫就扣箱，原件带回给程巡检（程铎）。是谁编的附页仍不知道（mastermindKnown=false）。归烬堂支线结局 3（借刀）里，岑霜在对证上转述“堂里管船的”送来的脚夫口供：三张补附页是同一个受雇的脚夫送的，人已拿下，雇他的是后山倒木一个自称姓宋的账房、已经跑了——三家只多知道这一个化名，仍不知道他是谁（mastermindKnown 仍为 false；F-0004、F-0038 不变）",
+   "effective": "对证起",
+   "knowers": "三方、叶蘅、萧白",
+   "source": "story/01-开始/三方-对证.ink；js/qihe-representatives.js evidence() 写入 p.evidence（原暂号 三方-06）；化名一句：qihe-mojiao-observer-sideline.md 第五节结局 3（2026-10-23 用户第十三轮第 25 项同意，锁定条目按用户同意修改；受影响的戏：三方-对证 结局 3 分支，实装时改剧本须用户确认）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0038": {
+   "id": "F-0038",
+   "text": "萧白若在对证时说出宋先生：三方只知道“后山倒木一个姓宋的账房”托他记过来人、问过叶家是不是要从装卸侧口走；三家都没派过账房；沈雁回要去找他问。宋先生的真实身份仍无人知道（F-0004）",
+   "effective": "对证起（只在说出时）",
+   "knowers": "三方、叶蘅（按选择）",
+   "source": "story/01-开始/三方-对证.ink；p.records.told_about_stranger（原暂号 三方-07）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0039": {
+   "id": "F-0039",
+   "text": "第二日傍晚在装卸路，萧白若替宋先生在路口数过人，岑霜、沈雁回各自把他当成别家的眼线（岑以为是正道盟找来的，沈以为是归烬堂的）；徐令仪也以为他是归烬堂的眼线",
+   "effective": "第二日傍晚起",
+   "knowers": "三方、萧白",
+   "source": "story/01-开始/三方-装卸路.ink、三方-对证.ink（原暂号 三方-08）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0040": {
+   "id": "F-0040",
+   "text": "跑腿·拜帖：盟里转给徐令仪一封收帖人空着、边上写“旧谱登记”的拜帖；陈伯看出是冲着温行舟的武谱来的",
+   "effective": "风起栖河（可选）",
+   "knowers": "徐令仪、陈伯、萧白",
+   "source": "story/01-开始/三方-跑腿-拜帖.ink（原暂号 三方-09）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0041": {
+   "id": "F-0041",
+   "text": "跑腿·旧货账：乌魁带回的旧货账只是药商买六只旧药罐的钱（早结清），“温”是罐底的款；药商没见过玉匣，只随口说过叶家也有旧东西",
+   "effective": "风起栖河（可选）",
+   "knowers": "岑霜、药商、萧白",
+   "source": "story/01-开始/三方-跑腿-旧货账.ink；与 F-0013 一致（原暂号 三方-10）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0042": {
+   "id": "F-0042",
+   "text": "跑腿·药单：采办单记三篓药，河埠两篓是货药，药铺门边一篓是分给病人的药包；“已验”那栏没人签字，差役没签",
+   "effective": "风起栖河（可选）",
+   "knowers": "沈雁回、周婶、差役、萧白",
+   "source": "story/01-开始/三方-跑腿-药单.ink；与 F-0011（随从说药早验过、差役不签）一致（原暂号 三方-11）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0043": {
+   "id": "F-0043",
+   "text": "周砚第一次对叶蘅说出自己是温行舟早年的朋友，是在第一日傍晚徐令仪上门之后；他说前一晚在陈伯那儿打听过温行舟（承接 F-0010）；他第一晚借宿在河埠船家",
+   "effective": "第一日傍晚起",
+   "knowers": "周砚、叶蘅、萧白",
+   "source": "story/01-开始/三方-徐令仪上门.ink（原暂号 三方-12）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0044": {
+   "id": "F-0044",
+   "text": "叶蘅随母姓叶：母亲叶青是栖河行医的叶家人，已病故；父亲温行舟是外来者，出门好些年未归。村里称“叶家”，说到父亲时称“行舟／温行舟”",
+   "effective": "开始部分起",
+   "knowers": "全村、周砚",
+   "source": "docs/design/story.md §1、story-endgame-review.md；2026-10-19 主会话按用户授权写入台词（第一夜-还碗 P-S1-14）",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0045": {
+   "id": "F-0045",
+   "text": "周砚进村第一晚借宿在河埠船家，第二天登门",
+   "effective": "第一夜起",
+   "knowers": "周砚、陈伯、萧白（旁听时）",
+   "source": "第一夜-还碗 P-S1-15；2026-10-19 用户授权主会话定",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0046": {
+   "id": "F-0046",
+   "text": "对证在起火次日清晨、撤到邻村的落脚处进行",
+   "effective": "起火次日",
+   "knowers": "—",
+   "source": "三方-对证.ink；2026-10-19 用户授权主会话确认",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0047": {
+   "id": "F-0047",
+   "text": "客栈在南村口（客栈外院），路牌写“南村口：客栈、人家”",
+   "effective": "开始部分起",
+   "knowers": "全村",
+   "source": "js/qihe-expansion-data.js 南村口区域；2026-10-19 用户授权主会话定",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0048": {
+   "id": "F-0048",
+   "text": "周婶照看的地方统一叫“药棚”（地图名牌、路牌、台词一致）；“药铺”只用于汉皋等外地",
+   "effective": "开始部分起",
+   "knowers": "—",
+   "source": "2026-10-19 用户授权主会话定",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0049": {
+   "id": "F-0049",
+   "text": "襄阳是以后开放的新城市（地区保留），旧有襄阳剧情全部作废，剧情、事件、人物安排都要重新设计",
+   "effective": "游历起（具体待设计）",
+   "knowers": "—",
+   "source": "2026-10-19 用户拍板",
+   "locked": "是",
+   "retired": true
+  },
+  "fact:F-0050": {
+   "id": "F-0050",
+   "text": "汉皋目前只定了城市布局、商铺与系统；原有汉皋剧情设计全部作废，后面另起炉灶",
+   "effective": "培养第一年五月起（进城时点不变）",
+   "knowers": "—",
+   "source": "2026-10-19 用户拍板",
+   "locked": "是",
+   "retired": true
+  },
+  "fact:F-0051": {
+   "id": "F-0051",
+   "text": "原放在襄阳的秘籍与武学获取地点暂时清空，后面重新安排",
+   "effective": "—",
+   "knowers": "—",
+   "source": "2026-10-19 用户拍板",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0052": {
+   "id": "F-0052",
+   "text": "陆衡的推荐信（H6）指向汉皋的远山镖局（陆衡借住在那里）",
+   "effective": "推荐信出现时",
+   "knowers": "陆衡、萧白",
+   "source": "2026-10-19 用户拍板",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0053": {
+   "id": "F-0053",
+   "text": "青蚨散案作为苏芷的初始剧情候选；具体情节与对白待重新审核设计",
+   "effective": "待设计",
+   "knowers": "—",
+   "source": "2026-10-19 用户拍板",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0054": {
+   "id": "F-0054",
+   "text": "秦绯鸢在勾栏长大，始终守身；以自伤（后背留有伤痕）和苦学技艺（卖艺挣得够多，防止楼里逼她卖身）保护自己；魅惑而刚强",
+   "effective": "初见前的身世",
+   "knowers": "秦绯鸢本人（他人知情范围待剧情设计）",
+   "source": "2026-10-19 用户原话（用户更正：说的是秦绯鸢，不是晏小楼）；companions/qin-feiyuan.md",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0055": {
+   "id": "F-0055",
+   "text": "柳含烟的母亲是清徽阁外门弟子，常年在汉皋栖月楼教琴；病重时向栖月楼预支授课银，借据“以授课抵还”，保人是含烟。母亲病故后债落到含烟身上（楼里在利息上做了手脚）。她只签演出债约、只卖艺，从未被侵犯；不借清徽阁名头压人、不让师门替她解决。与秦绯鸢作对照",
+   "effective": "初见前的身世",
+   "knowers": "柳含烟本人（他人知情范围待剧情设计）",
+   "source": "2026-10-19 用户选定方案 A；companions/liu-hanyan-origin-20261019.md",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0056": {
+   "id": "F-0056",
+   "text": "阮青雀与晏小楼都在汉皋城长大。青雀由掮客冯九收养、在码头货栈一带长大，冯九既养她也控制她；最得意的是一双巧手。小楼十几岁起替戏班记账、谈场子、算分成，是戏班的“账房”；终局可开自己的书场",
+   "effective": "初见前的身世",
+   "knowers": "本人",
+   "source": "2026-10-19 用户选定推荐方向；companions/ruan-yan-hangao-origin-20261019.md",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0057": {
+   "id": "F-0057",
+   "text": "陈伯做了一辈子木匠（会修药架、削枣木短棍，家里地板是松木板）",
+   "effective": "开始部分起",
+   "knowers": "全村",
+   "source": "2026-10-19 用户授权主会话补充；依据剧本 P-S1-06、P-S1-16、风起-赠物",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0058": {
+   "id": "F-0058",
+   "text": "武学与数值文档里的“后期”指游历后段（第三部分的后半）；作阶段名时写“游历后段”",
+   "effective": "全作",
+   "knowers": "—",
+   "source": "2026-10-19 用户原话：“后期是指第三阶段后半部分”",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0059": {
+   "id": "F-0059",
+   "text": "叶蘅母亲留下一小纸包药圃收的种子（不是药，与三方争的东西无关）；若玩家在药棚选分药包，到归云谷后叶蘅说要拿去种。若在收拾药箱问过“要不要告诉周先生”，叶蘅在邻村院子把父亲笔记给周砚看：周砚认得是温行舟的字，「归元」两字他没听温行舟提过、也是头一回见",
+   "effective": "风起栖河药棚帮忙起；C1-08",
+   "knowers": "叶蘅、萧白；周砚（只在问过的分支）",
+   "source": "2026-10-21 用户选定；风起-药棚帮忙.ink、风起-商量去处.ink、风起-山居.ink",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0060": {
+   "id": "F-0060",
+   "text": "阿七就是栖河客栈门口的乞丐少年，村里人叫他“小耗子”（外号）；开篇 18 岁，前两年流落到栖河，店家让他睡客栈柴房。他教萧白“窃”，立两条规矩：不偷穷人、不偷救命的东西",
+   "effective": "开始部分起",
+   "knowers": "萧白、店家、栖河乡里",
+   "source": "npc-steal.md 第 3 节；2026-10-22 用户第八轮“还是小耗子吧”“12，合并”，2026-10-23 第九轮“都加”",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0061": {
+   "id": "F-0061",
+   "text": "萧白在风起第一天白天（次日药摊之后、去药棚见来客之前）被小耗子叫住，学会“窃”；这是固定剧情，每条路线都有",
+   "effective": "风起第一天",
+   "knowers": "萧白、阿七",
+   "source": "npc-steal.md 第 3.3 节；第八轮第 8 项；第九轮“都加”",
+   "locked": "是（实装后）",
+   "retired": false
+  },
+  "fact:F-0062": {
+   "id": "F-0062",
+   "text": "萧白在培养部分一定会出名，阿七借名以此为前提；具体事件随汉皋剧情重新设计补",
+   "effective": "培养部分",
+   "knowers": "—",
+   "source": "第八轮第 10 项；第九轮“都加”",
+   "locked": "否（待补事件）",
+   "retired": false
+  },
+  "fact:F-0063": {
+   "id": "F-0063",
+   "text": "蔺晦之（堂里叫“蔺管事”），男，57 岁，归烬堂货路管事：管烬渡、芦花渡一带的船户、调船和船递；与岑霜（对外交涉）、邢守夜（刑务）同一档，向堂主韩烬川回事，不能调动岑霜的人、不能替她的差事做主。左手缺半截小指。开始部分乔装游方算命先生，在栖河北路摆测字摊（第 5 项的算命先生就是他，名条写“算命先生”）；岑霜、乌魁都认得他的脸，所以他不去南村口和东埠。他从没见过宋先生的脸",
+   "effective": "风起第一天白天～第三天下午（第三天下午收摊离村，不参与起火夜）",
+   "knowers": "本人；萧白（接过他托付的）；岑霜只在结局 3、出卖变体里知道他插手",
+   "source": "qihe-mojiao-observer-sideline.md 第一节候选甲；bible/人物/蔺晦之.md；2026-10-23 用户第十三轮第 23 项「选」、第 21 项（与算命先生合一）、第 28 项「认」",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0064": {
+   "id": "F-0064",
+   "text": "归烬堂调船都要在货路管事处登记由头；堂里发给自家人的传讯向来随自家船递走。岑霜调船单写“奉堂里传讯，往栖河取回旧物玉匣”，但蔺晦之的船递簿上这些天没有往她那边递的讯，她那封是从汉皋那头递来的（印是真印，F-0032 不变）。只有管船递簿的人看得出这点不对",
+   "effective": "开始部分前（岑霜动身时）起",
+   "knowers": "蔺晦之；萧白（他说给萧白听的）",
+   "source": "qihe-mojiao-observer-sideline.md 第一节；第十三轮第 28 项「认」",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0065": {
+   "id": "F-0065",
+   "text": "岑霜那封传讯的外封是汉皋代转行的纸、火漆压过两回：讯在汉皋被拆开又封上，不是堂里出的事",
+   "effective": "风起栖河（灯二看到封皮时）",
+   "knowers": "蔺晦之；萧白（看过封皮的）",
+   "source": "qihe-mojiao-observer-sideline.md 第三节灯二；第十三轮第 28 项「认」",
+   "locked": "是（实装后）",
+   "retired": false
+  },
+  "fact:F-0066": {
+   "id": "F-0066",
+   "text": "给药商递字条的黑衣人（F-0025）是宋先生以“宋账房”化名雇的脚夫：坐下水船从汉皋方向来、付汉皋银票、每天天亮往后山倒木去见雇主；第三日午后那三张补附页由他送到三家（F-0033 不变）。脚夫不识字，不知道信里写什么，只认得“宋账房”这个化名",
+   "effective": "风起栖河起",
+   "knowers": "河埠船家（来路）；蔺晦之、萧白（按支线进度）",
+   "source": "qihe-mojiao-observer-sideline.md 第二、三节；第十三轮第 28 项「认」",
+   "locked": "是（实装后）",
+   "retired": false
+  },
+  "fact:F-0067": {
+   "id": "F-0067",
+   "text": "“事态进一步爆发”指宋先生的后手：第三夜脚夫在东埠停船处等着，乱起来就去侧口外接一只箱子，船上备着一小袋归烬堂样式的铜扣好栽赃。失火照旧（F-0029、F-0033 不变）。结局 3 里蔺晦之第三天傍晚让押船伙计在东埠拿下回船的脚夫和那条船，后手没了；其他结局里火起后众人往西田埂撤、箱子没往东埠走，后手也没得手，但没人知道它存在",
+   "effective": "第三天傍晚～第三夜",
+   "knowers": "结局 3：蔺晦之、岑霜（凭递话）、萧白；其他结局无人",
+   "source": "qihe-mojiao-observer-sideline.md 〇、第五节；2026-10-23 用户第十三轮第 26 项（“事态爆发”定义由我们定）、第 28 项「认」",
+   "locked": "是（实装后）",
+   "retired": false
+  },
+  "fact:F-0068": {
+   "id": "F-0068",
+   "text": "结局 3：蔺晦之拿下脚夫后，让伙计凭他船队的灯号牌给岑霜递一句同级提醒（不是命令）：送附页的是外人雇的脚夫，箱子出了侧口东埠有船等着往你身上栽，今夜管住你的人；她照样让乌魁只看不动，乌魁照样动了手。次日清晨他把口供交给岑霜、由她在对证上说，功记她名下；岑霜只说“堂里管船的”，不说他的名字",
+   "effective": "第三天傍晚～对证",
+   "knowers": "蔺晦之、岑霜；三方与萧白只听到“堂里管船的”",
+   "source": "qihe-mojiao-observer-sideline.md 第五节结局 3；第十三轮第 28 项「认」",
+   "locked": "是（实装后）",
+   "retired": false
+  },
+  "fact:F-0069": {
+   "id": "F-0069",
+   "text": "结局 3 的酬谢：蔺晦之以个人名义、不经堂里，在邻村渡口给萧白一函手抄《守烛心经》（甲级内功，江湖散学，不属归烬堂传承：早年押船时一位付不出船钱的老客商拿它抵了船钱，他练了几十年）和一块铜灯牌（他船队的灯号牌，凭它在烬渡、芦花渡、汉皋找他手下的船户搭一次船或求一次援手）。心法数值、门槛以设计稿为准",
+   "effective": "对证后、C1-08 前",
+   "knowers": "蔺晦之、萧白",
+   "source": "qihe-mojiao-observer-sideline.md 第五节；第十三轮第 24 项「用」、第 28 项「认」",
+   "locked": "是（实装后）",
+   "retired": false
+  },
+  "fact:F-0070": {
+   "id": "F-0070",
+   "text": "汉皋付银两请中人说和的固定中人是鼓楼十字街“公平牙行”的老牙郎邵和（外号“邵半斤”，56 岁，不属任何势力，不沾官家的事）",
+   "effective": "培养部分进汉皋起",
+   "knowers": "汉皋城里",
+   "source": "faction-reputation.md 第 2.9 节甲；bible/人物/邵和.md；2026-10-23 用户第十一轮第 2 项「牙郎」",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0071": {
+   "id": "F-0071",
+   "text": "阿炭是归烬堂入帮两个来月的新人（十六七岁外乡穷小子，“阿炭”是外号）；客栈那本《扬灰手》是堂里发给他的入门册子，帮众拿萧白给他练手，萧白赢了帮众才把册子扔给萧白",
+   "effective": "风起栖河起火前",
+   "knowers": "阿炭、帮众、萧白（岑霜见到册子才知道）",
+   "source": "story/01-开始/奇遇-帮众挑衅.ink；评审台第二十六轮第 2 题（用户授权 Claude 代定小名）",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0072": {
+   "id": "F-0072",
+   "text": "师母江采薇走镖时有一回护一车药和一个趟子手，药护住了、人没护住，此后不拿针对人；只在《掩袖》里说这半句，具体哪趟镖不定",
+   "effective": "培养第一年四月（掩袖）起",
+   "knowers": "江采薇；看过且问过的萧白",
+   "source": "2026-11-02 代定（剧情代评授权），cultivation-mentor-lines.md",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0073": {
+   "id": "F-0073",
+   "text": "二师叔钟拙是师门里学得最慢的：周砚三天使顺的掌法他练了三年，此后仍每天挑水，旧扁担上刻满三千多道；《担雪诀》是他自己琢磨的换气法，他原叫挑水诀，周砚替他改了名；没传过别人",
+   "effective": "培养第一年四月（扁担上的刻痕）起",
+   "knowers": "钟拙、周砚；看过的萧白",
+   "source": "2026-11-02 代定，cultivation-mentor-lines.md",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0074": {
+   "id": "F-0074",
+   "text": "小师叔殷红缨右手收指不灵时琢磨出换手的剑路；她不解释旧伤来历（寿宴旧事另按“十几年前的寿宴”）",
+   "effective": "培养第一年（换手）起",
+   "knowers": "殷红缨；看出换手的萧白",
+   "source": "2026-11-02 代定，沿 guiyun-household.md 右手旧伤",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0075": {
+   "id": "F-0075",
+   "text": "栖河之后三方代表的去向（培养第一年春）：徐令仪把叶家从盟里保管册上划去并署名，附页查到第三手断了；岑霜亲自把赔银送到谷口，乌魁在船上扛包；沈雁回沿路查药，程巡检批了扣箱记她的错。三人都仍不知附页是谁写的",
+   "effective": "培养第一年二月起",
+   "knowers": "各人自己；看过的萧白、叶蘅",
+   "source": "2026-11-02 代定，cultivation-mentor-lines.md",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0076": {
+   "id": "F-0076",
+   "text": "叶家药箱夹层是照一只带四只矮脚的方匣量身改高的；匣子很沉，在里面放了好些年，叶蘅头回拆开时已经空了，谁取走、放到哪里仍不知道（呼应 F-0028 的方形空压痕；不说里面是什么）",
+   "effective": "培养第一年四月（《底布上的印子》）起",
+   "knowers": "叶蘅、萧白、钟拙",
+   "source": "2026-11-06 代定（剧情代评授权），xiaojianghu-godot 数据 ys_box_mark；剧本存档 docs/design/scripts/ys-box-mark.json",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0077": {
+   "id": "F-0077",
+   "text": "时代背景是南宋；培养三年约 1260—1263 年（维持 36 个月），游历与终局顺延至 1264 年前后。全作朝廷线只锚定“樊城外开榷场、借口护商筑土墙（襄樊之战起点）”一件史实，真实历史人物不直接登场，萧白改变不了大势只能护住眼前人，不搬入 1268 年以后围城。台词里不出现年号和公历年份，也不出现“打算法”专名（只说“临安核查军费”），只在递水时萧白心里点到一次“南宋”",
+   "effective": "全作",
+   "knowers": "萧白（现代人，听叶蘅说“临安还是建康”时心里想到南宋）；戏里其他人不知道“南宋”这个后世说法，也不会这么说",
+   "source": "docs/design/world.md“时空与活动范围”；world-map-layout.md（蓝本是南宋荆襄一带）；story-writing.md（南宋背景）；序章-递水.ink P-01-C01b（只在选“城里的楼”那一支播）；story-master-plan-20261128.md §2、§6.2；2026-11-28 用户“按建议定，开始”批准锁定",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0078": {
+   "id": "F-0078",
+   "text": "北坡野猪王洞后方窄缝石室里，留有二十来年前自下游逃来的无名独行剑客（作者层暂称“断锋客”）的旧衣、半截断剑、石壁四行绝笔（「合川拳已接，局非伊人设。剑谱留知者，莫为故人仇。」）、《断锋剑法》旧账本（原暂名《折锋剑法》，2026-11-27 为避撞名改定）与合川拳门宽绑手旧布带；陈伯当年曾赠他驱兽草药。旧事落点在合川拳门：账房师叔罗绣娘（现 41 岁，当年 21 岁）当年经手传递“讲和”之约、不知大户设伏并曾以拳门布带替他包扎，引为二十年人情债；设伏一战由已故上代门主出手，现任门主杜敬山（现 48 岁，当年 28 岁）在场未阻拦，此后对门派收银护主积弊心存愧疚。此旧事与温行舟、叶家、三方、宋先生、村口老人均无关联；台词与画面严格略写遗骸，不出现“尸／骨／骸／死人”字样",
+   "effective": "开始部分·后山北坡起（合川线落点在游历）",
+   "knowers": "陈伯（只知当年赠过驱兽草药）；萧白（进洞后）；罗绣娘、杜敬山（当事人）",
+   "source": "2026-11-24 北坡旧事补录草案（2026-11-24-north-lore-registry-neon.md）；2026-11-27 汉皋前剧情整改定案（decisions.md D-06）；后山-野猪王石洞.ink；2026-11-28 用户确认沿用《断锋剑法》",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0079": {
+   "id": "F-0079",
+   "text": "栖河村口老人的旧枣木梆子是当年在汉皋渡口外头打更护人时被刀砍出深痕的旧物；风起栖河期间被外乡黑衣脚夫顺手拿去垫船板，萧白帮老人寻回后，傍晚收摊前陪老人坐村口聊旧事，顺带瞥见黑衣脚夫匆匆往东埠去，老人赠其早年得自受助江湖客的《南窗心法》抄页。本段不切夜景、不设屋脊黑影",
+   "effective": "开始部分·风起栖河",
+   "knowers": "村口老人、萧白（触发奇遇时）",
+   "source": "2026-11-27 汉皋前剧情整改定案（decisions.md D-04）；奇遇-村口老人-梆子.ink",
+   "locked": "否",
+   "retired": false
+  },
+  "fact:F-0080": {
+   "id": "F-0080",
+   "text": "朝廷分四层：临安中枢（入内内侍省干办官冯承恩／枢密院编修官兼御史台察院协查陆景行）、荆襄督府与边军（京湖制置副使赵崇岳／京湖制置司水陆转运司统制岳镇山）、荆湖北路提刑司检法官兼巡江捕盗司主事严奉钧、江口巡检署（程铎／沈雁回）。恢复 10-16 曾退出的军需与征船主干，但严守不替严突降解围、不用玩家友情直接调兵、不打退一队就取消全国通缉三条红线。临安内廷确在私下求延寿奇药，裴嵩借此编造了“续脉散能延寿”假附页（与 F-0032、F-0028 兼容）",
+   "effective": "全作（培养 18 月岳、24 月陆、28 月冯、29 月严差头、34 月赵依次露面或亲临）",
+   "knowers": "各层官员及按剧情进度接触到的萧白与同伴",
+   "source": "story-master-plan-20261128.md §2.1、§6.2；world-expansion-20261128.md 第一、四节；2026-11-28 用户“按建议定，开始”批准新增",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0081": {
+   "id": "F-0081",
+   "text": "汉皋代转行（F-0065/66）同时为汉皋地下短贷与灰银渠道（涉 13 月白二娘催贷、冯九木箱与 28 月灰银密账）；秦绯鸢、柳含烟、阮青雀只认字号不知幕后（严守 F-0054/55/56）。归烬堂堂主韩烬川与裴嵩勾连始于栖河起火之后，其灰银私船走代转行暗船、不入蔺晦之船递簿（与 F-0064/65 兼容）",
+   "effective": "培养年一 5 月起（13 月、28 月逐步揭开）",
+   "knowers": "裴嵩、韩烬川、冯承恩及代转行经手人；萧白与三方按剧情进度逐步查明",
+   "source": "story-master-plan-20261128.md §2.3、§6.2；hangao-rework-m13-20261127.md；cultivation-y2-y3-20261127.md；2026-11-28 用户“按建议定，开始”批准新增",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0082": {
+   "id": "F-0082",
+   "text": "阎望山旧史拆为两事：十二年前荆襄大水劫官府贪墨赈灾脏饷分救流民，因姚安生父欲投官自保而于渡口处决并抚养年幼姚安；三年前沿江械斗常秀父亲临阵退出，由姚安押回后按帮规处死。归烬堂堂主韩烬川（仍为会中分堂堂主，F-0063 不变）趁阎病重勾结冯承恩企图兼并沿江水路，逼得庄照尘率沿江三百户水帮旧部退至白石镇拼命",
+   "effective": "游历与终局（31 月首露庄照尘名，游历及终局逐步揭开）",
+   "knowers": "阎望山、庄照尘、旧部知情人；姚安只知三年前常父旧案，生父真相在游历后段揭开",
+   "source": "story-master-plan-20261128.md §2.3、§6.2；world-expansion-20261128.md；travel-rework-20261127.md；endgame-baishi-rework-20261127.md；2026-11-28 用户“按建议定，开始”批准新增",
+   "locked": "是",
+   "retired": false
+  },
+  "fact:F-0083": {
+   "id": "F-0083",
+   "text": "【作废 2026-11-28：用户定案游历不绕去樊城、wm_fancheng 不启用，游历军需三路线迁至既有汉水渡口节点 wm_luhua（芦花渡官渡），襄阳与樊城继续按 F-0049 暂缓开放】",
+   "effective": "—",
+   "knowers": "—",
+   "source": "story-master-plan-20261128.md §2.4、§6.2；2026-11-28 用户“按建议定，开始”确认作废",
+   "locked": "否（已作废）",
+   "retired": true
+  },
+  "fact:F-0084": {
+   "id": "F-0084",
+   "text": "白石镇（wm_baishi / R7，栖河西北）位置不动，与汉水官渡芦花渡（wm_luhua）相距约一日半步程，实行镇渡分离，绝不一夜往返；终局保留白石镇内三火头与葬父核心，设五路终局（基础三路 N-01/02/03 不背粮船罪名，加对等的 N-04《借势分兵》与 N-05《借诏拆局》两路各有所失、不分高下，不设朝野双全零憾真结局），结算为 5 终局格局 × 6 江湖称号（由关键剧情抉择决定）＋ 15 位红颜归宿",
+   "effective": "游历末至终局",
+   "knowers": "—",
+   "source": "story-master-plan-20261128.md §2.4、§2.5、§6.2；endgame-baishi-rework-20261127.md；2026-11-28 用户“按建议定，开始”批准新增",
+   "locked": "是",
+   "retired": false
+  }
+ },
+ "world": {
+  "locations": {
+   "place:bamboo_path": {
+    "label": "竹径",
+    "scenes": [
+     "scene:hg_road"
+    ]
+   },
+   "place:bookhouse_inside": {
+    "label": "书楼内",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   },
+   "place:courtyard": {
+    "label": "庭院",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   },
+   "place:hangao_gate": {
+    "label": "汉皋城门",
+    "scenes": [
+     "scene:hg_road"
+    ]
+   },
+   "place:kitchen": {
+    "label": "灶房",
+    "scenes": [
+     "scene:hg_road"
+    ]
+   },
+   "place:mountain_road": {
+    "label": "山路",
+    "scenes": [
+     "scene:hg_road"
+    ]
+   },
+   "place:porch": {
+    "label": "廊下",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   },
+   "place:reception_corridor": {
+    "label": "谷中接待廊",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   },
+   "place:study": {
+    "label": "书房",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   },
+   "place:terraces": {
+    "label": "梯田",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   },
+   "place:training_ground": {
+    "label": "演武场",
+    "scenes": [
+     "scene:hg_road",
+     "scene:hg_road",
+     "scene:hg_road",
+     "scene:hg_road"
+    ]
+   }
+  },
+  "factions": {
+   "faction:alliance": {
+    "label": "正道盟"
+   },
+   "faction:court": {
+    "label": "朝廷"
+   },
+   "faction:guijintang": {
+    "label": "归烬堂"
+   },
+   "faction:guiyun": {
+    "label": "归云谷"
+   },
+   "faction:hechuan": {
+    "label": "河川帮"
+   },
+   "faction:independent": {
+    "label": "散人"
+   },
+   "faction:patrol": {
+    "label": "巡江司"
+   },
+   "faction:songfeng": {
+    "label": "松风观"
+   },
+   "faction:white-heron": {
+    "label": "白鹇谷"
+   },
+   "faction:xuanzhuhui": {
+    "label": "玄珠会"
+   },
+   "faction:zhaochuan": {
+    "label": "照川剑派"
+   }
+  },
+  "flags": {
+   "flag:first_delivery": {
+    "used_in": [
+     "scene:hg_trace_reply",
+     "scene:gy_m06"
+    ]
+   },
+   "flag:gn_lamp_seen": {
+    "used_in": [
+     "scene:gn_spring",
+     "scene:gn_cook",
+     "scene:gn_letter"
+    ]
+   },
+   "flag:gy_m02_seen": {
+    "used_in": [
+     "scene:hg_aftercare"
+    ]
+   },
+   "flag:gy_m06_seen": {
+    "used_in": [
+     "scene:hg_trace_reply"
+    ]
+   },
+   "flag:gy_prelude_stance_seen": {
+    "used_in": [
+     "scene:gy_prelude_xinfa"
+    ]
+   },
+   "flag:gy_zhong_kit_seen": {
+    "used_in": [
+     "scene:hg_pack_review"
+    ]
+   },
+   "flag:hg.pre.farewell_seen": {
+    "used_in": [
+     "scene:hg_road"
+    ]
+   },
+   "flag:hg.pre.road_help": {
+    "used_in": [
+     "scene:hg_gate"
+    ]
+   },
+   "flag:xiangyang_invitation": {
+    "used_in": [
+     "scene:visitor_zhaochuan_greeting",
+     "scene:gy_zhong_kit",
+     "scene:hg_pack_review"
+    ]
+   }
+  },
+  "unmapped_actors": {
+   "dou": 2,
+   "goose": 1,
+   "man": 2,
+   "neighbor": 1,
+   "peishu": 3,
+   "shimu": 2,
+   "zhaochuan_courier": 1,
+   "zhong": 4
+  }
+ }
 }

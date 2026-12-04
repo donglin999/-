@@ -48,6 +48,7 @@ def main():
     ap.add_argument('--for', dest='slot', default='portrait', choices=G.SLOTS)
     ap.add_argument('--graph', help='graph.json 路径')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--scenes', action='store_true', help='列出这个角色出场的场次')
     ap.add_argument('--list', action='store_true', help='列出所有角色')
     a = ap.parse_args()
 
@@ -83,6 +84,11 @@ def main():
     old = [(aid, x) for aid, x in g.get('assets', {}).items()
            if x.get('character') == cid and x.get('status') in ('stale', 'archived')]
     rule_ids = (g.get('rules') or {}).get('by_slot', {}).get(a.slot, [])
+    skills = (g.get('combat') or {}).get('skills') or {}
+    combat = c.get('combat') or {}
+    my_skills = [(sid, skills[sid]) for sid in combat.get('skills') or [] if sid in skills]
+    scenes = [(sid, sc) for sid, sc in (g.get('scenes') or {}).items()
+              if any(e.get('character') == cid for e in sc.get('cast') or [])]
 
     if a.json:
         out = {
@@ -94,6 +100,9 @@ def main():
             'rules': [{'id': r, 'rule': (rules or {}).get(r, {}).get('rule')} for r in rule_ids],
             'other_assets': [{'id': aid, 'status': x.get('status'), 'path': x.get('path')} for aid, x in others],
             'old_assets': [{'id': aid, 'status': x.get('status'), 'path': x.get('path')} for aid, x in old],
+            'combat': {'weapon': combat.get('weapon'), 'attack': combat.get('attack'),
+                       'skills': [{'id': sid, 'name': s.get('name')} for sid, s in my_skills]},
+            'scenes': [{'id': sid, 'name': sc.get('name'), 'place': sc.get('place')} for sid, sc in scenes],
         }
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
@@ -125,6 +134,18 @@ def main():
             if len(text) > 80:
                 text = text[:78] + '…'
             print(f"  {rid}　{text}")
+    if my_skills or combat.get('weapon'):
+        bits = []
+        if combat.get('weapon'):
+            bits.append(f"武器 {combat['weapon']}" + (f"（{combat['attack']}）" if combat.get('attack') else ''))
+        if my_skills:
+            bits.append('招式 ' + '、'.join(f"{s.get('name')}（{sid.split(':', 1)[1]}）" for sid, s in my_skills))
+        print('战斗：' + '；'.join(bits))
+    if scenes:
+        print(f"剧情：出场 {len(scenes)} 个场次" + ('' if a.scenes else '（加 --scenes 看清单）'))
+        if a.scenes:
+            for sid, sc in scenes:
+                print(f"  {sid.split(':', 1)[1]}　{sc.get('name')}　{sc.get('place') or ''}")
     if others:
         print('同一外观的其他素材：')
         for aid, x in others:

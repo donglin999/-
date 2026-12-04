@@ -169,12 +169,37 @@ class TestValidate(Fixture):
 
     def test_combat_refs(self):
         g = base_graph()
-        g['combat']['skill:a.hit'] = {'character': 'char:a', 'icon': 'asset:没有',
-                                      'vfx': 'asset:a.opening.v1', 'unlock_scene': 'scene:没有'}
+        g['combat'] = {'skills': {'skill:a.hit': {
+            'character': 'char:a', 'icon_sheet': 'asset:没有', 'vfx': 'asset:a.opening.v1',
+            'owners': ['char:没有'], 'unlock_scene': 'scene:没有'}}}
         self.write(g)
         codes = self.codes(g)
         self.assertIn(('E-COMBAT-ICON', '错误'), codes)
+        self.assertIn(('E-COMBAT-OWNER', '错误'), codes)
         self.assertIn(('E-COMBAT-SCENE', '错误'), codes)
+
+    def test_character_combat_skill_missing(self):
+        g = base_graph()
+        g['characters']['char:a']['combat'] = {'skills': ['skill:没有']}
+        self.write(g)
+        self.assertIn(('E-COMBAT-SKILL', '错误'), self.codes(g))
+
+    def test_scene_place_and_flags(self):
+        g = base_graph()
+        g['world'] = {'locations': {'place:kitchen': {'label': '灶房'}},
+                      'flags': {'flag:seen': {'used_in': ['scene:s1']}}}
+        g['scenes']['scene:s1'] = {'place': 'place:porch', 'cast': [{'actor': 'goose'}],
+                                   'requires': ['flag:没登记']}
+        self.write(g)
+        codes = self.codes(g)
+        self.assertIn(('E-SCENE-PLACE', '错误'), codes)
+        self.assertIn(('E-SCENE-FLAG', '错误'), codes)
+        # 只有 actor 的 cast（鹅这类不是人物）不算错
+        self.assertNotIn(('E-SCENE-CAST', '错误'), codes)
+        g['scenes']['scene:s1']['place'] = 'place:kitchen'
+        g['scenes']['scene:s1']['requires'] = ['flag:seen']
+        self.write(g)
+        self.assertEqual([c for c in self.codes(g) if c[1] == '错误'], [])
 
     def test_rule_refs(self):
         g = base_graph()
@@ -276,6 +301,18 @@ class TestRealGraph(unittest.TestCase):
             aid, a = G.master_of(g, lid)
             self.assertTrue(aid, key)
             self.assertTrue((base / a['path']).exists(), a['path'])
+
+    def test_story_and_combat_layers_loaded(self):
+        g, base = G.load(HERE.parent / 'docs/graph/graph.json')
+        self.assertGreaterEqual(len(g.get('scenes') or {}), 100)
+        self.assertGreaterEqual(len(g.get('facts') or {}), 50)
+        self.assertGreaterEqual(len((g.get('combat') or {}).get('skills') or {}), 20)
+        self.assertGreaterEqual(len((g.get('combat') or {}).get('foes') or {}), 4)
+        # 场次里出现过的地点都要登记
+        locs = set((g.get('world') or {}).get('locations') or {})
+        for sid, sc in g['scenes'].items():
+            if sc.get('place'):
+                self.assertIn(sc['place'], locs, sid)
 
 
 if __name__ == '__main__':

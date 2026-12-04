@@ -25,13 +25,13 @@
 
 ## 条目
 
-### 2026-12-04 · 知识图谱第 1 期：角色／外观／素材血缘、开工查询、生图旧图拦截
+### 2026-12-04 · 知识图谱第 1～3 期：角色／外观／素材血缘、剧情与世界、战斗与数值
 - 工作区：两边
 - 谁：Claude Code（主会话）
 - 状态：本地完成，未发布
-- 范围：新增 `xiaojianghu/docs/graph/`（`graph.json` 真相库、`README.md` 字段说明）和 `xiaojianghu/tools_graph/`（`graph.py` 核心、`brief.py` 开工查询、`check_graph.py` 校验、`seed_graph.py` 建档、`test_graph.py` 25 个用例）。`tools_common/imggen.py` 出图前查 `--ref`：参考图是 stale／archived 素材就拒绝并给出母图路径（R-生图-05）。`xiaojianghu-godot/tools/selftest.py` 加“知识图谱校验”“图谱工具自测”两项。图谱现有 57 个角色（从 `story-atlas.json` 导入、带别名）、6 个外观、21 张素材（现用 10／过时 4／归档 7）；剧情层 `scenes`、战斗层 `combat` 字段与校验已就位，数据等第 2、3 期。
+- 范围：新增 `xiaojianghu/docs/graph/`（`graph.json` 真相库、`README.md` 字段说明）和 `xiaojianghu/tools_graph/`（`graph.py` 核心、`brief.py` 开工查询、`check_graph.py` 校验、`seed_graph.py` 建档、`import_story.py` 灌剧情、`import_combat.py` 灌战斗、`test_graph.py` 28 个用例）。`tools_common/imggen.py` 出图前查 `--ref`：参考图是 stale／archived 素材就拒绝并给出母图路径（R-生图-05）。`xiaojianghu-godot/tools/selftest.py` 加“知识图谱校验”“图谱工具自测”两项。数据：57 个角色（登记表导入、带别名）、6 个外观、32 张素材（现用 21／过时 4／归档 7）、112 个场次（汉皋前 24＋培养剧本 88）、11 个地点、84 条定稿事实、9 个前置标记、28 个招式（5 个有角色归属）、4 个敌人、技能图标与命中特效图集 11 张。
 - 更新记录：暂无
-- 留给接手的人：立绘图在 `docs/review/` 下、被 `.gitignore` 排除，换机器要先有这些图，否则 `check_graph.py` 会报 `E-PATH`；等立绘入库 `game/assets` 后把 `graph.json` 的 path 改过去。裴知古等角色还没有外观和素材。加新图先跑 `brief.py <角色>`，再按 `docs/graph/README.md` 的步骤登记，改完必须过 `check_graph.py`。
+- 留给接手的人：立绘图在 `docs/review/` 下、被 `.gitignore` 排除，换机器要先有这些图，否则 `check_graph.py` 会报 `E-PATH`；等立绘入库 `game/assets` 后把 `graph.json` 的 path 改过去。8 个场次简称还没对上角色（`world.unmapped_actors`）。表情差分和 `story-hooks.json` 回扣关键词还没接进图谱。加新图先跑 `brief.py <角色>`，再按 `docs/graph/README.md` 的步骤登记，改完必须过 `check_graph.py`。
 
 ### 2026-12-04 · 立绘局部修订：叶蘅裙摆收层（取乙，已换定稿）、岑霜姿势（不采用）
 - 工作区：xiaojianghu-godot
