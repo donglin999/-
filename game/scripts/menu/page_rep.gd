@@ -122,8 +122,7 @@ static func met_of(id: String, ctx: Dictionary) -> bool:
 		if _dig(g, "returned." + id): return true
 	var t = S.get("qiheTown")
 	if t is Dictionary:
-		var pole = _dig(t, "pole.stage"); var tab = _dig(t, "tab.stage")
-		if id == "peddler" and pole and pole != "none": return true
+		var tab = _dig(t, "tab.stage")
 		if id == "innkeeper" and tab and tab != "none": return true
 	var enc = S.get("encounteredNpcs")
 	if enc is Array and enc.has(id): return true
@@ -327,11 +326,17 @@ static func avatar(mb: Dictionary, unknown := false) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.clip_contents = true
 	var t: Texture2D = null
+	var is_bust := false
 	if not unknown and mb.get("por"):
 		# 11-09：按素材登记表取路径（徐令仪等立绘文件名带日期后缀，硬拼“portraits/键名.webp”会找不到）
 		var pk := str(mb.por)
 		var pp := "assets/production/portraits/" + pk + ".webp"
 		t = K._tex(pp) if ResourceLoader.exists("res://" + pp) else Assets.tex(pk)
+		# 2026-11-24 叶蘅、三女主换全身手绘立绘：按 alpha 找头的旧办法是照 960×1280 半身像定的，对全身像会裁偏，改取胸像
+		if QJModel.has_bust(pk): t = QJModel.bust(pk); is_bust = true
+		# 2026-11-26 有专属水墨头像的人（叶蘅、三位女主）用专属头像：和胸像同一规格（4:5、头顶留 8%），下面的取景照用
+		var av := QJModel.avatar_of_portrait(pk)
+		if av: t = av; is_bust = true
 	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	c.draw.connect(func():
 		var r := Rect2(0, 0, 56, 56)
@@ -344,10 +349,15 @@ static func avatar(mb: Dictionary, unknown := false) -> Control:
 			return
 		if t:
 			c.draw_rect(r, Color("#ece2cb"))
-			var f := face_crop(t)
-			var sc := 56.0 / 400.0 * (960.0 / t.get_width())
-			var W := t.get_width() * sc; var H := t.get_height() * sc
-			c.draw_texture_rect(t, Rect2(28 - f.x * W, 28 - f.y * H, W, H), false)
+			if is_bust:
+				# 胸像：取宽中间 80%、顶端 3% 起的正方形（2026-11-25 胸像改成头顶留 8% 后由 8% 改 3%：发顶上方留一点空，下巴、脖子在框里）
+				var bw := t.get_width() * 0.8
+				c.draw_texture_rect_region(t, r, Rect2(t.get_width() * 0.1, t.get_height() * 0.03, bw, bw))
+			else:
+				var f := face_crop(t)
+				var sc := 56.0 / 400.0 * (960.0 / t.get_width())
+				var W := t.get_width() * sc; var H := t.get_height() * sc
+				c.draw_texture_rect(t, Rect2(28 - f.x * W, 28 - f.y * H, W, H), false)
 		else:
 			c.draw_rect(r, Color("#6f5a45"))
 			text_at(c, str(mb.n).substr(0, 1), 28, 28 - 18, 24, Color("#f6ecd6"), true, true)
@@ -384,29 +394,32 @@ static func build(m, _v: Dictionary) -> Control:
 	return root
 
 ## .qjr-fame（实测 19,7 → 1242×62）：名印 42 ＋「声誉 · 江湖人称 / 档名 分数」＋ 恶印 ＋ 秤杆 ＋ 侠印 ＋ 说明
+## 素宣淡墨名匾底，与清雅水墨远山舞台融为一体
 static func _fame_row(score: int, lock) -> Control:
 	var A := fame_asc()
 	var cur: Dictionary = A[0]
 	for z in A:
 		if score >= z.lo and score <= z.hi: cur = z; break
 	var row := Control.new()
-	row.position = Vector2(30, 7); row.size = Vector2(1220, 62)   # 11-10：左右边距和行记页一样 30
+	row.position = Vector2(30, 6); row.size = Vector2(1220, 64)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.draw.connect(func(): row.draw_rect(Rect2(0, 61, 1242, 1), LINE))
-	var s1 := seal("名", RED, 42, 25); s1.position = Vector2(4, 9); row.add_child(s1)
-	var sm := song("声誉 · 江湖人称", 13, MUTED, 2); sm.position = Vector2(55, 6); row.add_child(sm)
-	var bh := K.hbox(6); bh.position = Vector2(55, 22); bh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.draw.connect(func():
+		row.draw_style_box(K.sb(Color("#faf6ec", 0.88), Color("#7d7464", 0.52), [1, 1, 1, 1], 4), Rect2(0, 0, 1220, 64))
+		row.draw_rect(Rect2(3, 3, 1214, 58), Color("#b5aa94", 0.35), false, 1.0))
+	var s1 := seal("名", RED, 42, 25); s1.position = Vector2(12, 11); row.add_child(s1)
+	var sm := song("声誉 · 江湖人称", 12, Color("#6b6254"), 2); sm.position = Vector2(62, 8); row.add_child(sm)
+	var bh := K.hbox(6); bh.position = Vector2(62, 25); bh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bn := kai(str(cur.name), 21, RED, 3)
-	var be := kai(sg(score), 14, Color("#6f6655")); be.size_flags_vertical = Control.SIZE_SHRINK_END
+	var be := kai(sg(score), 14, Color("#5c5448")); be.size_flags_vertical = Control.SIZE_SHRINK_END
 	bh.add_child(bn); bh.add_child(be); row.add_child(bh)
-	var s2 := seal("恶", Color("#2f2a26"), 25, 15, 3); s2.position = Vector2(171, 17); row.add_child(s2)
-	var s3 := seal("侠", RED, 25, 15, 3); s3.position = Vector2(974, 17); row.add_child(s3)
-	row.add_child(_scale(Vector2(204, 4), Vector2(763, 51), score, cur, lock))
-	var note := Control.new(); note.position = Vector2(1020, 13); note.size = Vector2(219, 33)
+	var s2 := seal("恶", Color("#3a342e"), 25, 15, 3); s2.position = Vector2(174, 19); row.add_child(s2)
+	var s3 := seal("侠", RED, 25, 15, 3); s3.position = Vector2(962, 19); row.add_child(s3)
+	row.add_child(_scale(Vector2(206, 6), Vector2(749, 52), score, cur, lock))
+	var note := Control.new(); note.position = Vector2(1002, 13); note.size = Vector2(208, 38)
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	note.draw.connect(func(): note.draw_rect(Rect2(0, 0, 1, 33), LINE))
-	var nt := K.para("声誉只记被人看见的事；门派、村镇各记各的账。", 13, MUTED, 1.6)
-	nt.position = Vector2(14, 0); nt.size = Vector2(205, 33); note.add_child(nt)
+	note.draw.connect(func(): note.draw_rect(Rect2(0, 2, 1, 34), Color("#9a8e7a", 0.45)))
+	var nt := K.para("声誉只记被人看见的事；门派、村镇各记各的账。", 12, Color("#5e564a"), 1.5)
+	nt.position = Vector2(12, 2); nt.size = Vector2(194, 36); note.add_child(nt)
 	row.add_child(note)
 	return row
 
@@ -418,12 +431,12 @@ static func _scale(pos: Vector2, sz: Vector2, score: int, cur: Dictionary, lock)
 	var L = D().get("PART_LIMITS", {}).get(lock, {}).get("fame") if lock else null
 	c.draw.connect(func():
 		var w := sz.x
-		Paint.grad(c, Rect2(0, 23, w, 6), [[0, Color("#2f2a26")], [0.3, Color("#8a7a66")], [0.5, Color("#c9b48c")], [0.7, Color("#b8754e")], [1, RED]])
-		c.draw_rect(Rect2(0, 23, w, 1), Color(0, 0, 0, 0.25))
-		for k in range(1, n): c.draw_rect(Rect2(k * w / n - 0.5, 20, 1, 12), Color("#6f6655"))
+		Paint.grad(c, Rect2(0, 23, w, 6), [[0, Color("#3a342e")], [0.3, Color("#8a7e6e")], [0.5, Color("#c9b998")], [0.7, Color("#b8754e")], [1, RED]])
+		c.draw_rect(Rect2(0, 23, w, 1), Color(0, 0, 0, 0.22))
+		for k in range(1, n): c.draw_rect(Rect2(k * w / n - 0.5, 20, 1, 12), Color("#7d7464", 0.7))
 		for k in n:
 			var z: Dictionary = A[k]
-			text_at(c, str(z.name), (k + 0.5) / n * w, 34, 13, RED if z.id == cur.id else MUTED, z.id == cur.id, true)
+			text_at(c, str(z.name), (k + 0.5) / n * w, 34, 13, RED if z.id == cur.id else Color("#5e564a"), z.id == cur.id, true)
 		if L != null:
 			var a := fame_pos(L[0], "lo") / 100.0 * w; var b := fame_pos(L[1], "hi") / 100.0 * w
 			if a > 0:
@@ -436,7 +449,7 @@ static func _scale(pos: Vector2, sz: Vector2, score: int, cur: Dictionary, lock)
 		var mx := fame_pos(score) / 100.0 * w
 		var dia := func(h: float, col: Color):
 			c.draw_colored_polygon(PackedVector2Array([Vector2(mx, 26 - h), Vector2(mx + h, 26), Vector2(mx, 26 + h), Vector2(mx - h, 26)]), col)
-		dia.call(10.0 * 1.414 + 1.5, Color(0, 0, 0, 0.25))
+		dia.call(10.0 * 1.414 + 1.5, Color(0, 0, 0, 0.22))
 		dia.call(10.0 * 1.414, Color("#6b2018"))
 		dia.call(9.0 * 1.414, PAPER)
 		dia.call(7.0 * 1.414, RED))
@@ -454,7 +467,7 @@ static func _fog(ci: CanvasItem, r: Rect2) -> void:
 
 ## .qjr-aside（实测 19,80 → 447×515，padding 10 12）：标题「势力」、门类跳转、势力列表；无势力时空状态
 static func _aside(m, gs: Array, sel, lock, total: int) -> Control:
-	var box := sheet(Vector2(30, 84), Vector2(440, 511), "势力")
+	var box := sheet(Vector2(30, 98), Vector2(440, 497), "势力")
 	var col := K.vbox(0)
 	col.position = Vector2(12, 10); col.size = Vector2(423, 495)
 	box.add_child(col)
@@ -527,9 +540,10 @@ static func _grp_row(g: Dictionary) -> Control:
 ## .qjr-row：margin 2 0 6 18、padding 8 10、#fffdf7 / 1px #e6dac0；选中 #fff8e6 / #c9a45c 并在左侧 -16 画朱色小菱形
 static func _faction_row(f: Dictionary, on: bool, lock) -> Control:
 	var mg := K.margin(18, 2, 0, 6)
-	var n := K.sb(Color("#fffdf7"), Color("#e6dac0"), [1, 1, 1, 1], 0, [10, 8, 10, 8])
-	var hv := K.sb(Color("#fffdf7"), LINE, [1, 1, 1, 1], 0, [10, 8, 10, 8])
-	var sl := K.sb(Color("#fff8e6"), Color("#c9a45c"), [1, 1, 1, 1], 0, [10, 8, 10, 8])
+	# 2026-11-25 质感精修：势力行、人物卡的直角白框加小圆角
+	var n := K.sb(Color("#fffdf7"), Color("#e6dac0"), [1, 1, 1, 1], 5, [10, 8, 10, 8])
+	var hv := K.sb(Color("#fffdf7"), LINE, [1, 1, 1, 1], 5, [10, 8, 10, 8])
+	var sl := K.sb(Color("#fff8e6"), Color("#c9a45c"), [1, 1, 1, 1], 5, [10, 8, 10, 8])
 	sl.expand_margin_left = 1; sl.expand_margin_right = 1; sl.expand_margin_top = 1; sl.expand_margin_bottom = 1
 	var b := K.card("repFaction", {"id": f.id}, false, 10, sl if on else n, sl if on else hv, null, [10, 8, 10, 8])
 	if on:
@@ -582,7 +596,7 @@ static func _rbar(v: float, lock) -> Control:
 
 ## .qjr-main（实测 481,80 → 780×515，padding 12 14，纵向间距 10）
 static func _main(m, sel, lock) -> Control:
-	var box := sheet(Vector2(484, 84), Vector2(766, 511), "关系")
+	var box := sheet(Vector2(484, 98), Vector2(766, 497), "关系")
 	var col := K.vbox(10)
 	col.position = Vector2(15, 13); col.size = Vector2(751, 489)
 	box.add_child(col)
@@ -677,7 +691,7 @@ static func _mcard(mb: Dictionary, unknown: bool) -> Control:
 	p.draw.connect(func():
 		var r := Rect2(Vector2.ZERO, p.size)
 		if unknown: p.draw_dashed_line(Vector2(0.5, 0.5), Vector2(r.end.x - 0.5, 0.5), Color("#e6dac0"), 1, 3); p.draw_dashed_line(Vector2(0.5, r.end.y - 0.5), Vector2(r.end.x - 0.5, r.end.y - 0.5), Color("#e6dac0"), 1, 3); p.draw_dashed_line(Vector2(0.5, 0), Vector2(0.5, r.end.y), Color("#e6dac0"), 1, 3); p.draw_dashed_line(Vector2(r.end.x - 0.5, 0), Vector2(r.end.x - 0.5, r.end.y), Color("#e6dac0"), 1, 3)
-		else: p.draw_style_box(K.sb(Color("#fffdf7"), Color("#e6dac0"), [1, 1, 1, 1]), r))
+		else: p.draw_style_box(K.sb(Color("#fffdf7"), Color("#e6dac0"), [1, 1, 1, 1], 5), r))
 	var h := K.hbox(10); h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 9; h.offset_top = 7; h.offset_right = -9; h.offset_bottom = -7
 	p.add_child(h)

@@ -42,18 +42,18 @@ static func build(m, _v: Dictionary) -> Control:
 		other += [["cu-record", "skill", "修习成果", "历次修习的记录", _value("查看…")], ["cu-games", "bag", "小游戏试玩", "候选试玩，不推进行程", _value("打开…")]]
 		if OS.is_debug_build(): other.append(["cu-schedule", "quest", "调试：谷中日程", "只在调试版出现", _switch(CuHubViews.debug_schedule)])
 	col.add_child(_group("其他", other))
-	var keys := K.titled("键位一览", _kbd_list()); keys.custom_minimum_size.x = 380
+	var keys := K.titled("键位一览", _kbd_list()); keys.custom_minimum_size.x = 410
 	row.add_child(keys)
 	return root
 
 ## 一组设置：小题签 + 一行一项（整行可点）
 static func _group(title: String, rows: Array) -> Control:
 	var box := K.vbox(0)
-	var tag := K.panel(Color("#efe4c8"), Color(K.FRAME_LINE, 0.7), [1, 1, 1, 1], [12, 1, 12, 2])
-	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	tag.add_child(K.lab(title, 14, K.INK, true, 3))
-	box.add_child(tag)
-	var list := K.panel(Color("#fbf7ee88"), Color(K.FRAME_LINE, 0.35), [1, 1, 1, 1], [10, 2, 10, 2])
+	# 2026-11-25 质感精修：组名不再是贴在框角上的小方框，改成一行淡墨小标题；下面那组的框调淡、加小圆角
+	box.add_child(K.wash_head(title, 14))
+	var list := K.panel(Color("#fbf7ee88"), Color(K.FRAME_LINE, 0.22), [1, 1, 1, 1], [10, 2, 10, 2])
+	(list.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(6)
+	(list.get_theme_stylebox("panel") as StyleBoxFlat).anti_aliasing = true
 	var v := K.vbox(0); list.add_child(v)
 	for i in rows.size():
 		var e: Array = rows[i]
@@ -78,7 +78,12 @@ static func _switch(on: bool) -> Control:
 	var h := K.hbox(0)
 	for x in [["开", true], ["关", false]]:
 		var sel: bool = x[1] == on
-		var p := K.panel(Color("#b0443a") if sel else Color("#f7f2e3"), Color("#a08a5c"), [1, 1, 1 if not x[1] else 0, 1], [16, 2, 16, 3])
+		var p := K.panel(Color("#b0443a") if sel else Color("#e6dabdd9"), Color("#8a7550a6"), [1, 1, 1 if not x[1] else 0, 1], [16, 2, 16, 3])
+		# 2026-11-25：两段开关外侧两角切角，和按钮同一种手感
+		var ps := p.get_theme_stylebox("panel") as StyleBoxFlat
+		ps.corner_detail = 1; ps.anti_aliasing = true
+		if x[1]: ps.corner_radius_top_left = 6; ps.corner_radius_bottom_left = 6
+		else: ps.corner_radius_top_right = 6; ps.corner_radius_bottom_right = 6
 		p.add_child(K.lab(x[0], 14, Color("#fbf3e2") if sel else Color("#6d6251"), sel))
 		h.add_child(p)
 	return h
@@ -86,6 +91,8 @@ static func _switch(on: bool) -> Control:
 ## 右侧按钮样的值（整行点击触发；red 为朱红细框）
 static func _value(text: String, red := false) -> Control:
 	var p := K.panel(Color("#f8e9e2") if red else Color("#f7f2df"), Color("#b0443a") if red else Color("#a08a5c"), [1, 1, 1, 1], [14, 3, 14, 4])
+	# 2026-11-25：直角白底细框换成浅墨淡底、微切角（和 K.btn 同一种）
+	p.add_theme_stylebox_override("panel", K.ink_sb(Color("#f3dcd2") if red else Color("#e6dabdd9"), Color("#b0443a", 0.8) if red else Color("#8a7550a6"), [14, 3, 14, 4], 0.10))
 	p.custom_minimum_size.x = 150
 	var l := K.lab(text, 14, Color("#a8352a") if red else K.INK); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
@@ -97,9 +104,9 @@ static func _kbd_list() -> Control:
 	for r in CONTROLS:
 		var row := K.panel(Color(0, 0, 0, 0), Color(K.FRAME_LINE, 0.25), [0, 0, 0, 1], [4, 6, 4, 6])
 		var h := K.hbox(12); row.add_child(h)
-		var kb := K.panel(Color("#f8f3e6"), Color("#a38e58"), [1, 1, 1, 2], [6, 0, 6, 1])
-		kb.custom_minimum_size.x = 96; kb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		var kl := K.lab(r[0], 12, K.INK, true, 0, true); kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# 2026-12-02 第四批：键位统一画成键帽（ui/keycap.gd），一个键一个方块
+		var kb := Control.new(); kb.custom_minimum_size = Vector2(124, 22); kb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var kl := K.klab(r[0], 13, K.INK); kl.position.y = roundf((22 - kl.size.y) / 2)
 		kb.add_child(kl)
 		h.add_child(kb)
 		var l := K.lab(r[1], 13); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; l.clip_text = true; K.expand(l)
@@ -107,8 +114,9 @@ static func _kbd_list() -> Control:
 		v.add_child(row)
 	return v
 
-const CONTROLS := [["I", "队伍 / 返回"], ["K", "武学"], ["B", "行囊"], ["L", "行记"], ["J", "行记 · 看当前一件"], ["M", "地图开关（探索时）"],
-	["Q / E", "翻页"], ["Z / C", "切换人物"], ["Tab / 方向键", "移动焦点"], ["Enter", "选择"], ["Esc", "逐层返回 · 探索和培养时打开设置"]]
+const CONTROLS := [["〔I〕", "队伍 / 返回"], ["〔K〕", "武学"], ["〔B〕", "行囊"], ["〔L〕", "行记"], ["〔J〕", "行记 · 看当前一件"], ["〔M〕", "地图开关（探索时）"],
+	["〔W〕〔A〕〔S〕〔D〕", "移动（探索时）"], ["〔Shift〕", "走跑切换（探索时）"], ["〔E〕", "交谈、查看（探索时）"],
+	["〔Q〕〔E〕", "翻页"], ["〔Z〕〔C〕", "切换人物"], ["〔Tab〕〔↑〕〔↓〕〔←〕〔→〕", "移动焦点"], ["〔Enter〕", "选择"], ["〔Esc〕", "逐层返回 · 探索和培养时打开设置"]]
 
 static func handle(m, act: String, node: Control) -> bool:
 	var id = node.get_meta("id") if node.has_meta("id") else null
@@ -167,9 +175,7 @@ static func _kbd_grid() -> Control:
 		var cell := K.panel(Color("#eee7d4"), Color(0, 0, 0, 0), [0, 0, 0, 0], [12, 10, 12, 10])
 		K.expand(cell)
 		var h := K.hbox(10); cell.add_child(h)
-		var kb := K.panel(Color("#f8f3e6"), Color("#a38e58"), [1, 1, 1, 2], [6, 1, 6, 1])
-		kb.add_child(K.lab(r[0], 12, K.INK, true, 0, true))
-		h.add_child(kb)
+		h.add_child(K.klab(r[0], 13, K.INK))
 		var l := K.lab(r[1], 13); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(l)
 		g.add_child(cell)

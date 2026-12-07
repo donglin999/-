@@ -109,24 +109,26 @@ static func build(m, _v: Dictionary) -> Control:
 		ws.add_child(lay)
 	return root
 
-## pagebar：页签「任务」「人物图鉴」+ 右侧章名与日期
+## pagebar：页签「任务」「人物图鉴」+ 右侧章名与日期（素宣淡墨细带，清雅通透）
 static func _pagebar(s: Dictionary, ph: Dictionary) -> Control:
-	var bar := K.panel(Color(0, 0, 0, 0), LINE, [0, 0, 0, 1])
+	var bar := K.panel(Color("#f7f3e8", 0.84), Color("#7d7464", 0.48), [1, 1, 1, 1], [14, 4, 16, 4])
+	(bar.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
 	bar.custom_minimum_size.y = 44
-	var row := K.hbox(28)
+	var row := K.hbox(20)
 	bar.add_child(row)
 	for tb in [["tasks", "任务", 5], ["people", "人物图鉴", 4]]:
 		var on: bool = s.journalView == tb[0]
-		var b := K.card("journalTab", {"id": tb[0]}, false, 6, K.sb(Color(0, 0, 0, 0), GREEN if on else Color(0, 0, 0, 0), [0, 0, 0, 3]),
-			K.sb(Color(0, 0, 0, 0), GREEN if on else LINE, [0, 0, 0, 3]), null, [0, 0, 0, 3])
-		K.content(b).add_child(badge(tb[2], 26))
-		K.content(b).add_child(t(tb[1], 16, GREEN if on else INK, on))   # 11-09：页签和其他页同号
+		var b := K.card("journalTab", {"id": tb[0]}, false, 6,
+			K.sb(Color("#a8352a", 0.94) if on else Color(0, 0, 0, 0), Color("#8c281f") if on else Color(0, 0, 0, 0), [1, 1, 1, 1] if on else [0, 0, 0, 0], 4),
+			K.sb(Color("#a8352a") if on else Color("#e9e1cf", 0.8), Color("#8c281f") if on else Color("#8c8272", 0.45), [1, 1, 1, 1], 4), null, [10, 4, 12, 4])
+		K.content(b).add_child(badge(tb[2], 24))
+		K.content(b).add_child(t(tb[1], 15, Color("#fff7ec") if on else Color("#332d25"), on))
 		row.add_child(b)
 	row.add_child(K.expand(K.spacer()))
-	var ch := K.hbox(20)
+	var ch := K.hbox(16)
 	ch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ch.add_child(t(ph.chapter, 15, GREEN))
-	var d := t(ph.date, 14, MUTED); d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ch.add_child(t(ph.chapter, 14, Color("#8a3e2e"), true))
+	var d := t(ph.date, 13, Color("#6b6254")); d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ch.add_child(d)
 	row.add_child(ch)
 	return bar
@@ -230,13 +232,13 @@ static func _section(title: String, i: int, right := "") -> Control:
 ## relation(p, caption)：face.sm + 名 + 说明 + ›
 static func relation(p: Dictionary, caption: String) -> Control:
 	var b := K.card("journalPerson", {"id": p.id}, false, 8, K.sb(Color(0, 0, 0, 0), LINE, [0, 0, 0, 1]), K.sb(Color(WASH, 0.7), LINE, [0, 0, 0, 1]), null, [4, 6, 4, 6])
-	b.custom_minimum_size.x = 138
+	b.custom_minimum_size.x = 176   # 2026-11-30 原来 138 放不下 7 个字的说明，右端被裁
 	var box := K.content(b)
 	box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	box.add_child(face(p, 38))
 	var c := K.vbox(0); K.expand(c)
 	c.add_child(t(p.name, 16, INK, true))
-	var z := t(caption, 13, MUTED); z.clip_text = true
+	var z := t(caption, 13, MUTED); z.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY   # 放不下就换行，不再裁掉
 	c.add_child(z)
 	box.add_child(c)
 	box.add_child(t("›", 18, MUTED))
@@ -282,15 +284,16 @@ static func _task(q, people: Array) -> Control:
 		wh.add_child(wl)
 	orow.add_child(wh)
 	if q.action:
-		var ab := K.btn(str(q.action.label), "journalAction", {"id": q.id}, "primary", 16, [16, 6, 16, 6], 42)
-		ab.custom_minimum_size.x = 123
+		# 2026-11-30 左边留出图标的位置（图标 4～30 像素），文字从 38 像素起，不再被图标压住开头
+		var ab := K.btn(str(q.action.label), "journalAction", {"id": q.id}, "primary", 16, [38, 6, 16, 6], 42)
+		ab.custom_minimum_size.x = 150
 		var ai: Control = pin(Color("#f4f0e6"), true) if q.action.type == "npc" else badge(5, 26)
 		ab.add_child(ai); ai.position = Vector2(4, 8)
 		ab.add_theme_constant_override("h_separation", 0)
-		ab.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ab.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ab.add_theme_font_override("font", UI.sans)
-		ab.add_theme_stylebox_override("normal", K.sb(GREEN, GREEN, [1, 1, 1, 1], 3, [16, 6, 16, 6]))
-		ab.add_theme_stylebox_override("hover", K.sb(Color("#a05a40"), GREEN, [1, 1, 1, 1], 3, [16, 6, 16, 6]))
+		ab.add_theme_stylebox_override("normal", K.sb(GREEN, GREEN, [1, 1, 1, 1], 3, [38, 6, 16, 6]))
+		ab.add_theme_stylebox_override("hover", K.sb(Color("#a05a40"), GREEN, [1, 1, 1, 1], 3, [38, 6, 16, 6]))
 		orow.add_child(ab)
 	oc.add_child(orow)
 	main.add_child(obj)
@@ -547,6 +550,9 @@ static func handle(m, act: String, node: Control) -> bool:
 			match str(a.type):
 				"continue": _chapter("rest")
 				"npc": _side_npc(str(a.id))
+				"main":
+					var sd := Flow.get_node_or_null("Side")
+					if sd: sd.nav_track_main()
 				"evidence": _chapter("evidence")
 		"questTrack":
 			var q = _find(id)

@@ -1,0 +1,427 @@
+{
+ "version": 1,
+ "source": "docs/review/2026-12-01-title-and-create/content_draft.md 第一节；效果说明按 content_fix.md 第一类修订（2026-12-01 第二轮）",
+ "traits": [
+  {
+   "id": "tough",
+   "code": "T01",
+   "name": "筋强骨健",
+   "desc": "磕碰惯了，一身骨头比旁人抗冻耐饿。",
+   "effect": "根骨 +1，气血上限略高（约高一成）；用药或在古井、借宿榻歇息回气血略多。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "战斗、生存",
+   "fx": {
+    "st": {
+     "con": 1
+    },
+    "mhp_pct": 10,
+    "heal_pct": 15,
+    "rest_pct": 15
+   }
+  },
+  {
+   "id": "nimble",
+   "code": "T02",
+   "name": "身手矫健",
+   "desc": "做事不拖沓，腿脚快，出手也快半拍。",
+   "effect": "身法 +1，身速 +1，闪避略高；培养阶段练步法轻功进度快一成。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "战斗、练功",
+   "fx": {
+    "st": {
+     "agi": 1
+    },
+    "spd": 1,
+    "dodge": 3,
+    "train": {
+     "footwork": 10
+    }
+   }
+  },
+  {
+   "id": "sharp_eye",
+   "code": "T03",
+   "name": "耳聪目明",
+   "desc": "半条巷外听得清脚步，眼里不揉沙子。",
+   "effect": "悟性 +1，暴击略高；交手头一回合总能先出手，不易被人抢占先机。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "战斗、探索",
+   "fx": {
+    "st": {
+     "wis": 1
+    },
+    "crit": 3,
+    "first_move": 1
+   }
+  },
+  {
+   "id": "quick_wit",
+   "code": "T04",
+   "name": "举一反三",
+   "desc": "别人练三遍才懂，他看一眼就能拆透。",
+   "effect": "悟性 +1；培养阶段所有练功、学艺进度快一成半。",
+   "cost": 3,
+   "kind": "pos",
+   "area": "练功",
+   "fx": {
+    "st": {
+     "wis": 1
+    },
+    "train": {
+     "*": 15
+    }
+   }
+  },
+  {
+   "id": "fist_true",
+   "code": "T05",
+   "name": "拳脚生风",
+   "desc": "天生骨架合拍，拳脚砸出去不散劲。",
+   "effect": "臂力 +1；练拳掌、长兵（棍）类功夫进度快两成，徒手或用棍攻击略高。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "战斗、练功",
+   "fx": {
+    "st": {
+     "str": 1
+    },
+    "train": {
+     "fist": 20,
+     "qh_staff": 20
+    },
+    "atk_kinds": {
+     "kinds": [
+      "拳",
+      "掌",
+      "腿",
+      "棍"
+     ],
+     "pct": 8
+    }
+   }
+  },
+  {
+   "id": "steady_wrist",
+   "code": "T06",
+   "name": "稳如泰山",
+   "desc": "捏针握剑手背放碗水都不带晃的。",
+   "effect": "练剑、暗器类功夫进度快两成，用剑或暗器时暴击略高。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "战斗、练功",
+   "fx": {
+    "train": {
+     "sword": 20,
+     "hidden": 20
+    },
+    "crit_kinds": {
+     "kinds": [
+      "剑",
+      "暗器"
+     ],
+     "v": 8
+    }
+   }
+  },
+  {
+   "id": "herb_nose",
+   "code": "T07",
+   "name": "百草通灵",
+   "desc": "草木苦辣涩甜，凑近一闻就分得清。",
+   "effect": "初始医术略高（+2）；野外采药偶有多得，用药回血也略多。",
+   "cost": 1,
+   "kind": "pos",
+   "area": "探索、技艺",
+   "fx": {
+    "ji": {
+     "yi": 2
+    },
+    "herb_extra": 30,
+    "heal_pct": 10
+   }
+  },
+  {
+   "id": "thrifty",
+   "code": "T08",
+   "name": "精打细算",
+   "desc": "过手的一文钱都记得清，极少吃闷亏。",
+   "effect": "在客栈、药商、货郎处买东西便宜约一成，卖山货杂物多卖一成。",
+   "cost": 1,
+   "kind": "pos",
+   "area": "钱物、人际",
+   "fx": {
+    "buy_pct": -10,
+    "sell_pct": 10
+   }
+  },
+  {
+   "id": "light_fingers",
+   "code": "T09",
+   "name": "顺手牵羊",
+   "desc": "十根指头细巧，衣缝里摸物轻得像风。",
+   "effect": "窃术成功率高两成，失手不易被当场发觉；翻村里的木桶偶有多出碎银。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "探索、窃术",
+   "fx": {
+    "steal_pct": 20,
+    "steal_hide": 35,
+    "loot_extra": 25
+   }
+  },
+  {
+   "id": "likable",
+   "code": "T10",
+   "name": "如沐春风",
+   "desc": "眉眼干净说话客气，生人见了不设防。",
+   "effect": "与人打交道、帮手或送礼，涨好感多一成半。",
+   "cost": 2,
+   "kind": "pos",
+   "area": "人际",
+   "fx": {
+    "rep_pct": 15
+   }
+  },
+  {
+   "id": "stubborn",
+   "code": "T11",
+   "name": "锲而不舍",
+   "desc": "认准一件事就非磨明白，常常忘了歇。",
+   "effect": "培养同一期连续练同一门功夫时，进度额外快两成；但每次练功多耗 1 点体力。",
+   "cost": 0,
+   "kind": "mixed",
+   "area": "练功",
+   "fx": {
+    "streak_train": 20,
+    "train_cost": 1
+   }
+  },
+  {
+   "id": "loose_tongue",
+   "code": "T12",
+   "name": "口直心快",
+   "desc": "心里藏不住话，抖机灵顺嘴就往外冒。",
+   "effect": "战斗暴击略高、防御略低；与爽快爱闹的人（殷红缨、卢小豆等）涨关系快，初见重规矩的人（徐令仪、方迟等）略容易吃瘪。",
+   "cost": 0,
+   "kind": "mixed",
+   "area": "战斗、人际",
+   "fx": {
+    "crit": 4,
+    "def": -2,
+    "rep_ids": {
+     "ids": [
+      "yin",
+      "dou"
+     ],
+     "pct": 15
+    },
+    "first_meet": {
+     "xulingyi": -2,
+     "xu": -2,
+     "fang": -2
+    }
+   }
+  },
+  {
+   "id": "night_owl",
+   "code": "T13",
+   "name": "昼伏夜出",
+   "desc": "越到天黑越精神，大清早总像没睡醒。",
+   "effect": "夜里交手（如夜战守路、夜间起冲突）时身速、闪避略高；培养阶段白天打杂提不起劲，每回多耗 1 点体力。",
+   "cost": 0,
+   "kind": "mixed",
+   "area": "战斗、探索",
+   "fx": {
+    "night": {
+     "spd": 1,
+     "dodge": 5
+    },
+    "chores_cost": 1
+   }
+  },
+  {
+   "id": "cautious",
+   "code": "T14",
+   "name": "明哲保身",
+   "desc": "出门先看退路，遇事绝不硬扛逞强。",
+   "effect": "开局自带金疮药 ×1，防御与闪避略高，寻常遇敌时脱身撤退更稳（躲不开的硬仗除外）；攻击略低，头两回合不出暴击。",
+   "cost": 0,
+   "kind": "mixed",
+   "area": "战斗、钱物",
+   "fx": {
+    "items": {
+     "pill": 1
+    },
+    "def": 2,
+    "dodge": 3,
+    "flee": 35,
+    "atk_pct": -5,
+    "early_no_crit": 2
+   }
+  },
+  {
+   "id": "competitive",
+   "code": "T15",
+   "name": "争强好胜",
+   "desc": "别人激一句就上头，落了下风更不服。",
+   "effect": "气血降到一半以下时，出手更狠、暴击明显提高；平时防御略低。",
+   "cost": 0,
+   "kind": "mixed",
+   "area": "战斗、剧情",
+   "fx": {
+    "def": -2,
+    "half_hp": {
+     "atk_pct": 20,
+     "crit": 10
+    }
+   }
+  },
+  {
+   "id": "glutton",
+   "code": "T16",
+   "name": "大快朵颐",
+   "desc": "走到哪儿先闻锅灶香，吃饱了劲头足。",
+   "effect": "气血上限略高，吃干粮、糖块等吃食回血多三成；买吃食多花一成，包里没带吃食时身速略降。",
+   "cost": 1,
+   "kind": "mixed",
+   "area": "生存、钱物",
+   "fx": {
+    "mhp_pct": 5,
+    "food_heal_pct": 30,
+    "food_buy_pct": 10,
+    "no_food_spd": -1
+   }
+  },
+  {
+   "id": "beast_fear",
+   "code": "T17",
+   "name": "闻兽色变",
+   "desc": "听见狗吠狼嚎腿就发软，浑身起疙瘩。",
+   "effect": "战斗中见到狗、狼、野猪等野兽，第一回合发懵不能行动；对上野猪王这类头目只是慢半拍，头一回合最后出手。",
+   "cost": -2,
+   "kind": "neg",
+   "area": "战斗、探索",
+   "fx": {
+    "beast_stun": 1
+   }
+  },
+  {
+   "id": "frail",
+   "code": "T18",
+   "name": "体弱多病",
+   "desc": "底子偏薄，风一吹就咳，干重活喘得快。",
+   "effect": "根骨 -1，气血上限略低（约少一成）；培养阶段每期可用体力少 1 点。",
+   "cost": -2,
+   "kind": "neg",
+   "area": "战斗、培养",
+   "fx": {
+    "st": {
+     "con": -1
+    },
+    "mhp_pct": -10,
+    "energy": -1
+   }
+  },
+  {
+   "id": "clumsy",
+   "code": "T19",
+   "name": "笨手笨脚",
+   "desc": "指头天生不听使唤，穿个针满头大汗。",
+   "effect": "窃术成功率明显偏低；学暗器、缝补类活计进度慢两成。",
+   "cost": -1,
+   "kind": "neg",
+   "area": "探索、练功",
+   "fx": {
+    "steal_pct": -30,
+    "train": {
+     "hidden": -20,
+     "sewing": -20
+    }
+   }
+  },
+  {
+   "id": "soft_ear",
+   "code": "T20",
+   "name": "心慈手软",
+   "desc": "听人说两句好话卖个惨，心先软七分。",
+   "effect": "在客栈、药商、货郎处买卖易吃亏（买贵一成、卖贱一成）。",
+   "cost": -1,
+   "kind": "neg",
+   "area": "钱物、人际",
+   "fx": {
+    "buy_pct": 10,
+    "sell_pct": -10
+   }
+  },
+  {
+   "id": "taciturn",
+   "code": "T21",
+   "name": "寡言少语",
+   "desc": "半天憋不出三句话，见生人只顾低头。",
+   "effect": "与人打交道、送礼涨好感慢一成半。",
+   "cost": -1,
+   "kind": "neg",
+   "area": "人际",
+   "fx": {
+    "rep_pct": -15
+   }
+  },
+  {
+   "id": "restless",
+   "code": "T22",
+   "name": "心浮气躁",
+   "desc": "坐不下半炷香就坐立难安，越催越错。",
+   "effect": "定力 -1，内力上限略低；练站桩、吐纳心法等慢功夫进度慢一成半。",
+   "cost": -2,
+   "kind": "neg",
+   "area": "战斗、练功",
+   "fx": {
+    "st": {
+     "wil": -1
+    },
+    "mmp_pct": -10,
+    "train": {
+     "foundation": -15,
+     "breathing": -15
+    }
+   }
+  }
+ ],
+ "exclusive": [
+  [
+   "tough",
+   "frail"
+  ],
+  [
+   "steady_wrist",
+   "clumsy"
+  ],
+  [
+   "light_fingers",
+   "clumsy"
+  ],
+  [
+   "thrifty",
+   "soft_ear"
+  ],
+  [
+   "likable",
+   "taciturn"
+  ],
+  [
+   "loose_tongue",
+   "taciturn"
+  ],
+  [
+   "stubborn",
+   "restless"
+  ],
+  [
+   "cautious",
+   "competitive"
+  ]
+ ]
+}

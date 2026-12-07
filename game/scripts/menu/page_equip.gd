@@ -34,16 +34,16 @@ static func build(m, v: Dictionary) -> Control:
 # ───────── 左栏 .qj-equip-numbers ─────────
 static func _numbers(m, v: Dictionary) -> Control:
 	var sc := K.scroll()
-	var col := K.vbox(4)
+	var col := K.vbox(2)
 	K.expand(col)
 	sc.add_child(col)
 	var h := K.hbox(10)
-	h.add_child(K.lab(v.name, 24, K.INK, true, 4))
+	h.add_child(K.lab(v.name, 22, K.INK, true, 4))
 	var lv := K.lab("%s级 · %s" % [v.level if v.level else 1, v.role if v.role else "江湖同伴"], 13, Color("#5d5340")); lv.size_flags_vertical = Control.SIZE_SHRINK_END
 	h.add_child(lv)
 	col.add_child(h)
-	var vt := K.vitals(v, true, 13); vt.add_theme_constant_override("separation", 5)
-	var vm := K.margin(0, 4, 10, 4); vm.add_child(vt)
+	var vt := K.vitals(v, true, 13); vt.add_theme_constant_override("separation", 4)
+	var vm := K.margin(0, 2, 10, 2); vm.add_child(vt)
 	col.add_child(vm)
 	if v.get("relationship"):
 		col.add_child(K.lab("♡ %s %s/100  当前阶段上限 %s" % [v.relationship.stage, v.relationship.score, v.relationship.get("cap", "")], 13))
@@ -61,18 +61,18 @@ static func _numbers(m, v: Dictionary) -> Control:
 	return sc
 
 static func _sec(t: String) -> Control:
-	var p := K.panel(Color(0, 0, 0, 0), Color(K.FRAME_LINE, 0.4), [0, 1, 0, 0], [0, 8, 0, 2])
-	p.add_child(K.lab(t, 14, K.INK, true, 2))
+	var p := K.panel(Color(0, 0, 0, 0), Color(K.FRAME_LINE, 0.4), [0, 1, 0, 0], [0, 5, 0, 1])
+	p.add_child(K.lab(t, 13, K.INK, true, 2))
 	return p
 
-## 小图标数值表：图标 24、文字 13
+## 小图标数值表：图标 22、文字 13
 static func _grid(rows: Array, cols := 2) -> Control:
-	var g := K.grid(cols, 14, 3)
+	var g := K.grid(cols, 12, 2)
 	for r in rows:
 		var line := K.hbox(5)
-		line.custom_minimum_size.y = 26
+		line.custom_minimum_size.y = 23
 		K.expand(line)
-		line.add_child(K.numeric(r[0], 24))
+		line.add_child(K.numeric(r[0], 22))
 		var l := K.lab(r[1], 13); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(K.expand(l))
 		var n := K.lab(str(r[2]) + ("%" if r[0] in ["crit", "dodge", "block"] else ""), 13, K.INK, true)
@@ -81,31 +81,132 @@ static func _grid(rows: Array, cols := 2) -> Control:
 		g.add_child(line)
 	return g
 
-# ───────── 中栏 .qj-equip-person：立绘 + 三部位 + rosterStrip ─────────
+# ───────── 中栏「穿戴」：三件穿戴卡 + 装备合计 + 换装比较 ─────────
+# 2026-11-17 用户试玩：“队伍里面已经有立绘了，装备这里似乎不需要立绘了，看下用什么去补充吧”
+# 立绘去掉，换成：三个部位各一张信息卡（名、品级、数值、说明；没穿的提示怎么穿），下面是三件加起来的合计（和左栏人物数值对得上），
+# 最下面是“换上右边这件会怎样”的比较（悬停或点选右侧装备时更新，绿升红降）。卡片是淡墨底、细线分隔，不画方框表格。
+## 数据表读进来的数是小数型（4.0），显示时整数不带小数点
+static func _n(x) -> String:
+	return str(int(x)) if typeof(x) == TYPE_FLOAT and x == floorf(x) else str(x)
+
+static func _fx_text(fx: Dictionary) -> Array:
+	var out := []
+	for k in QJModel.MN_FXN:
+		var n = fx.get(k, 0)
+		if n: out.append("%s %s%s%s" % [QJModel.MN_FXN[k], "+" if n > 0 else "", _n(n), "%" if QJModel.MN_PCT.has(k) else ""])
+	return out
+
 static func _person(m, v: Dictionary) -> Control:
-	var col := K.vbox(0)
-	var art := K.portrait_view(v.id)
-	K.expand(art, 1, true, true)
-	art.clip_contents = true
-	col.add_child(art)
-	col.add_child(K.rule())
-	var slots := K.hbox(8)
-	var sw := K.margin(0, 12, 0, 12); sw.add_child(slots)
+	var sc := K.scroll()
+	var col := K.vbox(6)
+	K.expand(col)
+	sc.add_child(col)
+	var total := {}
 	for key in SLOT_LABEL:
 		var id = v.equipment.get(key)
-		var c := K.card("equipSlot", {"slot": key, "tip": ("item:" + id) if id else "slot:" + key}, true, 4, null, null,
-			K.sb(Color("#ede0bf77"), Color("#94733e"), [0, 0, 0, 2]), [2, 6, 2, 6])
+		var it: Dictionary = DB.ITEMS.get(id, {}) if id else {}
+		var c := K.card("equipSlot", {"slot": key, "tip": ("item:" + id) if id else "slot:" + key}, false, 12,
+			K.sb(Color("#efe4c955"), Color(K.FRAME_LINE, 0.28), [0, 0, 0, 1], 6), K.sb(Color("#efe4c9aa"), Color(K.FRAME_LINE, 0.28), [0, 0, 0, 1], 6),
+			K.sb(Color("#f1e3c4cc"), Color("#a8352a"), [3, 0, 0, 0], 6), [12, 9, 10, 9])
 		c.on = key == m.s.slot
 		K.expand(c)
+		c.custom_minimum_size.y = 96
 		var box := K.content(c)
-		box.add_child(K.item_icon(id, 56) if id else K.painted("slot", key, 56))
-		var a := K.lab(SLOT_LABEL[key], 13); a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(a)
-		var b := K.lab(str(DB.ITEMS.get(id, {}).get("name", id)) if id else "未装备", 11, Color("#5d5340"))
-		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.clip_text = true
-		box.add_child(b)
-		slots.add_child(c)
-	col.add_child(sw)
-	return col
+		box.alignment = BoxContainer.ALIGNMENT_BEGIN
+		var ic := K.item_icon(id, 54) if id else K.painted("slot", key, 54)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if not id: ic.modulate.a = 0.55
+		box.add_child(ic)
+		var tx := K.vbox(3); K.expand(tx); tx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var hd := K.hbox(8); hd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sl := K.lab(SLOT_LABEL[key], 12, Color("#7d6440"), false, 2); sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hd.add_child(sl)
+		var nm := K.lab(str(it.get("name", id)) if id else "未装备", 16, K.INK if id else Color("#8b8170"), id != null, 1)
+		K.fit_text(nm, 11); K.expand(nm)   # 放不下先缩字（12-01 K-12）
+		hd.add_child(nm)
+		if id:
+			var q := QJModel.mn_q(id)
+			var gt := K.lab(str(q[0]), 13, Color(q[1]), true); gt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			hd.add_child(gt)
+		tx.add_child(hd)
+		if id:
+			var fx := Stats.item_fx(id)
+			for k in fx: total[k] = total.get(k, 0) + fx[k]
+			var parts := _fx_text(fx)
+			tx.add_child(K.lab("　".join(parts) if parts.size() else "没有数值加成", 13, Color("#347153") if parts.size() else Color("#8b8170"), parts.size() > 0))
+			var d := K.para(str(it.get("desc", "")), 12, Color("#5d5340"), 1.5, 2); d.custom_minimum_size.x = 180
+			tx.add_child(d)
+		else:
+			var d := K.para("右侧包裹里双击%s即可穿上；点这里把右侧筛成%s。" % [SLOT_LABEL[key], SLOT_LABEL[key]], 12, Color("#8b8170"), 1.5, 2); d.custom_minimum_size.x = 180
+			tx.add_child(d)
+		box.add_child(tx)
+		col.add_child(c)
+	col.add_child(K.spacer(2))
+	col.add_child(K.wash_head("装备合计", 14))
+	var keys := []
+	for k in QJModel.MN_FXN:
+		if total.get(k, 0): keys.append(k)
+	if keys.is_empty():
+		col.add_child(K.lab("身上还没有穿戴，数值都是自身根基", 13, Color("#8b8170")))
+	else:
+		var st: Dictionary = v.derived.get("st", v.stats) if v.derived.get("st") else v.stats
+		var g := K.grid(2, 18, 4)
+		for k in keys:
+			var r := K.hbox(6); K.expand(r)
+			r.add_child(K.expand(K.lab(QJModel.MN_FXN[k], 13)))
+			var pct := "%" if QJModel.MN_PCT.has(k) else ""
+			r.add_child(K.lab("%s%s%s" % ["+" if total[k] > 0 else "", _n(total[k]), pct], 13, Color("#347153") if total[k] > 0 else Color("#9a483d"), true))
+			var now = st.get(k) if QJModel.KEYS.has(k) else v.derived.get(k)
+			var tl := K.lab(("／%s%s" % [_n(now), pct]) if now != null else "", 12, Color("#8b8170")); tl.custom_minimum_size.x = 40
+			r.add_child(tl)
+			g.add_child(r)
+		col.add_child(g)
+		col.add_child(K.lab("斜线后是左栏的现值，已含这些加成", 11, Color("#8b8170")))
+	col.add_child(K.spacer(2))
+	col.add_child(K.wash_head("换装比较", 14))
+	var cmp := K.vbox(4); cmp.name = "qj-equip-compare"
+	col.add_child(cmp)
+	_fill_compare(m, cmp, m.s.selected)
+	return sc
+
+## 比较栏：换上 id 这件后各项数值的升降；id 为空时是提示
+static func _fill_compare(m, cmp: Control, id) -> void:
+	for c in cmp.get_children():
+		cmp.remove_child(c); c.queue_free()
+	if id == null or not DB.ITEMS.has(id):
+		cmp.add_child(K.para("把鼠标停在右侧的装备上，这里显示换上之后各项数值的升降。", 13, Color("#8b8170"), 1.6))
+		return
+	var it := QJModel.inspect(QJModel.current(), m.s.actor, str(id))
+	var old = m.actor().equipment.get(it.slot)
+	var worn: bool = old == id
+	var hd := K.hbox(8)
+	hd.add_child(K.item_icon(id, 30))
+	var hn := K.lab(str(it.name), 15, K.INK, true, 1); hn.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hn.clip_text = true; K.expand(hn)
+	hd.add_child(hn)
+	var note: String = "已穿在身上" if worn else (("换下 " + str(DB.ITEMS.get(old, {}).get("name", old))) if old else "穿到空着的" + str(SLOT_LABEL.get(it.slot, "部位")))
+	var hs := K.lab(note, 12, Color("#7d6440")); hs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hd.add_child(hs)
+	cmp.add_child(hd)
+	var ds: Array = it.get("deltas", []).filter(func(x): return x.delta)
+	for x in ds:
+		var r := K.hbox(8)
+		var pct := "%" if QJModel.MN_PCT.has(x.key) else ""
+		r.add_child(K.expand(K.lab(x.name, 13)))
+		r.add_child(K.lab("%s%s → %s%s" % [_n(x.before), pct, _n(x.after), pct], 13, K.INK, true))
+		var dl := K.lab(("▲" if x.delta > 0 else "▼") + str(absi(int(x.delta))), 13, Color("#347153") if x.delta > 0 else Color("#9a483d"), true)
+		dl.custom_minimum_size.x = 40; dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		r.add_child(dl)
+		cmp.add_child(r)
+	if ds.is_empty() and not worn: cmp.add_child(K.lab("换上后数值没有变化", 13, Color("#8b8170")))
+	if not worn and not it.allowed and it.reason: cmp.add_child(K.para(str(it.reason), 13, Color("#a2402f"), 1.5))
+
+## 悬停（或键盘焦点落到）右侧装备行：比较栏换成这一件（menu.gd hover 调）
+static func on_hover(m, node: Control) -> void:
+	if node.get_meta("qj", "") != "equipPick" or m.panel == null: return
+	var cmp = m.panel.find_child("qj-equip-compare", true, false)
+	if cmp: _fill_compare(m, cmp, node.get_meta("id"))
+
 
 # ───────── 右栏 .qj-equip-workbench ─────────
 static func _bench(m) -> Control:
@@ -225,13 +326,16 @@ static func handle(m, act: String, node: Control) -> bool:
 				var it := QJModel.inspect(QJModel.current(), m.s.actor, k)
 				m.detail(SLOT_LABEL[slot], func(_mm): return PS.item_details(it), [["卸下当前装备", "equipRemove", {"slot": slot}, ""]])
 			else:
-				for x in m.panel.find_children("*", "QJCard", true, false):
-					if x.get_meta("qj", "") == "equipSlot": x.set_on(x.get_meta("slot") == slot)
-				m.notify("此部位尚未装备")
+				# 2026-11-17 用户试玩：空部位点了顺手把右侧包裹筛到这个部位，好直接挑
+				m.s.equipCategory = slot; m.s.equipType = "all"; m.s.selected = null; m.s.equipScroll = 0
+				m.draw()
+				m.notify("%s尚未装备，右侧已筛出可穿的%s" % [SLOT_LABEL[slot], SLOT_LABEL[slot]])
 		"equipPick":
 			m.s.selected = id
 			for x in m.panel.find_children("*", "QJCard", true, false):
 				if x.get_meta("qj", "") == "equipPick": x.set_on(x.get_meta("id") == id)
+			var cmp = m.panel.find_child("qj-equip-compare", true, false)
+			if cmp: _fill_compare(m, cmp, id)
 		"equipCategory":
 			m.s.equipCategory = id
 			if id in ["armor", "acc"]: m.s.equipType = "all"

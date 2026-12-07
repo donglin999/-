@@ -22,7 +22,7 @@ const SLOT_LABEL := {"weapon": "兵器", "armor": "护具", "acc": "佩饰"}
 ## 2026-11-06 重设计（docs/review/menu-redesign-preview-v3，第四十轮第 2 题通过）：七页统一头部 78、页脚 30；
 ## 队伍、武学、行囊、装备四页左边一列队员头像（RAIL_W 宽），行记、关系、设置三页讲整个江湖，不放
 const H_HEAD := 78.0
-const H_FOOT := 30.0
+const H_FOOT := 38.0   # 2026-11-25：30 → 38，提示那行字下面留出 6 像素，不再贴着画面下沿
 const RAIL_W := 118.0
 const RAIL_PAGES := ["party", "skill", "bag", "equip"]
 ## 队员列头像外形：scroll 小挂轴 / chamfer 切角印框 / tag 腰牌（2026-11-06 用户说不要圆形）
@@ -45,7 +45,7 @@ var FIG_BG := "art"
 ## 整页底："fog" 白雾 / "thin" 雾调薄、山水透出 / "glass" 再加面板微透 /
 ## "album" 旧册页纸（11-10 第五十轮 B 版验收“继续改”：用户说实机背景和预览图不一样——预览是整张暖色旧纸，不透山水）
 var PAGE_BG := "album"
-const ALBUM_PAPER := "assets/production/ui/qj-kit-v1/album_paper.webp"
+const ALBUM_PAPER := "assets/ui/char-create/menu_ink_bg.png"
 func album() -> bool: return PAGE_BG == "album"
 ## 背景板目录（assets/ui/jianghu-v4/ 下）；试加深版时调试切到 figplate-test/<档>
 var FIG_PLATE := "figplate"
@@ -58,8 +58,10 @@ func apply_look(id: String) -> void:
 	TINT = LOOKS[id].get("tint", false); FILL = LOOKS[id].get("fill", false); BIG_FIG = LOOKS[id].get("big", false)
 var _bg_art: QJFitTex
 var _bg_fog: Control
-const HINTS := {"quest": "悬停查看 · 点击选择 · Q / E 翻页 · Esc 返回游戏",   # 11-10：各页提示统一，本页特有的加在后面
-	 "rep": "悬停查看 · 点击选择 · Q / E 翻页 · Esc 返回", "sys": "悬停查看 · 点击选择 · Q / E 翻页 · Esc 返回"}
+## 2026-12-02 第四批：键位画成键帽（〔〕，见 ui/keycap.gd）
+const HINTS := {"quest": "悬停查看 · 点击选择 · 〔Q〕〔E〕 翻页 · 〔Esc〕 返回游戏",   # 11-10：各页提示统一，本页特有的加在后面
+	 "rep": "悬停查看 · 点击选择 · 〔Q〕〔E〕 翻页 · 〔Esc〕 返回", "sys": "悬停查看 · 点击选择 · 〔Q〕〔E〕 翻页 · 〔Esc〕 返回"}
+const HINT_DEFAULT := "悬停查看 · 点击选择 · 〔Q〕〔E〕 翻页 · 〔Z〕〔C〕 切人 · 〔Esc〕 返回"
 func _hh() -> float: return H_HEAD
 func _hf() -> float: return H_FOOT
 func has_rail() -> bool: return RAIL_PAGES.has(s.get("page"))
@@ -78,6 +80,16 @@ var _focus_before: Control
 var _op_seq := 0
 var _hover_timer: SceneTreeTimer
 var _tracked_seen := {}
+## 2026-11-25 轻动效：切页、切人时页面内容 0.15 秒淡入＋微滑（不挡按键，连按时上一段直接作废）。
+## 调试入口（截图、自动测试都走 debug_start）和无头模式下不做，截图不会拍到半透明的中间帧
+const FX_SEC := 0.15
+var _fx_tween: Tween
+var _seen_page := ""
+var _seen_actor := ""
+var fx_force = null   # 自动测试用：设成 true／false 强制开关动效
+func fx_on() -> bool:
+	if fx_force != null: return fx_force
+	return not debug and DisplayServer.get_name() != "headless"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -120,6 +132,7 @@ func open(tab := "", who := "") -> void:
 		World.player.path = null; World.player.goal = null; World.player.vx = 0; World.player.vy = 0
 	_build_shell()
 	UI.push_panel(panel)
+	_seen_page = ""; _seen_actor = ""   # 刚打开这一下不算切页（打开自有开菜单的声音）
 	draw()
 	_focus_tab()
 
@@ -300,6 +313,7 @@ func draw() -> void:
 	var page: Control = PAGES[s.page].build(self, v)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	main.add_child(page)
+	_switch_fx()
 	panel.add_child(_footer(v))
 	overlay = Control.new(); overlay.size = panel.size; overlay.visible = false; overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_child(overlay)
@@ -311,8 +325,26 @@ func draw() -> void:
 	if s.detail != null or s.confirm != null: _render_overlay()
 	if PAGES[s.page].has_method("after_draw"): PAGES[s.page].after_draw(self)
 
-## 头部（2026-11-06 重设计）：左上当前页名（毛笔字 32px）；居中七个导航，每个 70×66（图标 38 + 名 14px），
-## 当前页古铜细框 + 浅底 + 下方小三角；右上「返回 Esc」。七页同一个头部（行记页不再单独收紧）。
+## 切页／切人的反馈：切页配一声轻的翻页声（现有的 whoosh），页面内容从翻页方向滑进 14 像素并淡入；
+## 切人配一声轻的木扣声（现有的 select），只淡入、微微上浮。同一页同一人的页内点选或重画不响、不触发
+func _switch_fx() -> void:
+	var page_changed: bool = _seen_page != "" and _seen_page != s.page
+	var actor_changed: bool = _seen_actor != "" and _seen_actor != s.actor
+	var dir := signf(_tab_index(s.page) - _tab_index(_seen_page)) if page_changed else 0.0
+	_seen_page = s.page; _seen_actor = s.actor
+	if _fx_tween and _fx_tween.is_valid(): _fx_tween.kill()
+	if not (page_changed or actor_changed): return
+	if page_changed: Audio.sfx("whoosh", 0.7, 1.25)
+	elif actor_changed: Audio.sfx("select", 0.55)
+	if not fx_on(): return
+	var home := main.position
+	main.modulate.a = 0.0
+	main.position = home + (Vector2(14 * dir, 0) if page_changed else Vector2(0, 6))
+	_fx_tween = create_tween().set_parallel(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_fx_tween.tween_property(main, "modulate:a", 1.0, FX_SEC).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_fx_tween.tween_property(main, "position", home, FX_SEC).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+## 头部（2026-12-07 统一深墨漆木横匾风）：深墨松烟底 + 古铜双线收边 + 暖象牙金粗楷页名 + 朱红「江湖」印 + 七枚玉牌页签 + 暗金返回钮
 func _header() -> Control:
 	var hh := _hh()
 	var head := Control.new()
@@ -320,94 +352,88 @@ func _header() -> Control:
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var BAND := 12.0 if album() else 0.0
 	head.draw.connect(func():
-		if album():
-			# 册页：页眉就是纸，右上一抹淡墨远山、左上一枝梅（预览图 B），下沿一道金色锦边
-			var ls := K._tex(K.KIT_DIR + "landscape.png")
-			if ls: head.draw_texture_rect(ls, Rect2(1280 - 330, 2, 300, 300.0 * ls.get_height() / ls.get_width()), false, Color(1, 1, 1, 0.55))
-			# 11-10 用户圈了左上角：预览图是左边缘一截老梅树干、题字右边一枝梅从上边垂下、花开得密；
-			# 生图 album_corner.png 照预览这块画（docs/review/party-b-kit2/corner.txt），题字压在树干和梅枝之间
-			var cn := K._tex(K.KIT_DIR + "album_corner.png")
-			if cn: head.draw_texture_rect(cn, Rect2(0, 0, 300, 300.0 * cn.get_height() / cn.get_width()), false, Color(0.96, 0.9, 0.84))   # 梅红压一点，贴近预览的旧色
-			K.album_band(head, hh - BAND, BAND)
-			return
-		head.draw_rect(Rect2(0, 0, 1280, hh), Color(246 / 255.0, 241 / 255.0, 232 / 255.0, 0.88))
-		head.draw_rect(Rect2(1280 * 0.03, hh - 1, 1280 * 0.94, 1), Color(K.FRAME_LINE, 0.6)))
+		head.draw_rect(Rect2(0, 0, 1280, hh - 3.0), Color("#f4efe3", 0.88))
+		Paint.grad(head, Rect2(0, hh - 3.0, 1280, 10.0), [[0.0, Color("#3a352d", 0.12)], [1.0, Color("#3a352d", 0.0)]], false)
+		head.draw_line(Vector2(0, hh - 3.5), Vector2(1280, hh - 3.5), Color("#5c5448", 0.48), 1.2)
+		head.draw_line(Vector2(28, hh - 6.5), Vector2(1252, hh - 6.5), Color("#8c9686", 0.28), 1.0)
+		# 左上角朱砂小竖印「江湖」
+		var sr := Rect2(142, 17, 20, 36)
+		head.draw_rect(sr, Color("#b23528"))
+		head.draw_rect(sr.grow(-2.0), Color("#f6dfd0", 0.88), false, 1.0)
+		var sy := sr.position.y + 16.0
+		for ch in "江湖":
+			var cw := UI.song_bold.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			head.draw_string(UI.song_bold, Vector2(sr.position.x + (sr.size.x - cw) / 2.0, sy), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff5ea"))
+			sy += 14.0)
 	var title := ""
 	for t in TABS_UI:
 		if t[0] == s.page: title = t[1]
-	var brand := K.lab(title, 32, K.INK, false, 6)
-	brand.add_theme_font_override("font", Paint.font(UI.brush, 32, 6 / 32.0))
-	brand.position = Vector2(34, (hh - BAND - 44) / 2); brand.size = Vector2(160, 44)
-	if album():   # 册页：照预览图写成粗黑楷体，放在老梅树干右边
-		brand.add_theme_font_override("font", UI.kai_bold); brand.add_theme_font_size_override("font_size", 36)
-		brand.add_theme_color_override("font_color", Color("#16110c"))
-		brand.add_theme_color_override("font_outline_color", Color("#16110c")); brand.add_theme_constant_override("outline_size", 2)   # 预览图笔画更粗
-		brand.position = Vector2(44, (hh - BAND - 50) / 2); brand.size = Vector2(140, 50)
+	var brand := K.lab(title, 34, Color("#1e1b17"), false, 6)
+	brand.add_theme_font_override("font", UI.kai_bold)
+	brand.position = Vector2(34, (hh - BAND - 46) / 2); brand.size = Vector2(116, 46)
 	head.add_child(brand)
-	var nav := K.hbox(18)
+	var nav := K.hbox(14)
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
-	nav.position = Vector2(200, 0); nav.size = Vector2(880, hh - BAND)
+	nav.position = Vector2(200, 2); nav.size = Vector2(880, hh - BAND)
 	head.add_child(nav)
 	for i in TABS_UI.size():
 		var t: Array = TABS_UI[i]
 		var on: bool = s.page == t[0]
-		var b := K.card("page", {"id": t[0]}, true, 2, null, K.sb(Color("#ede0bf55"), Color(0, 0, 0, 0), [0, 0, 0, 0], 3),
-			K.sb(Color("#f3e8cf"), Color("#ae8842"), [1, 1, 1, 1], 3), [0, 5, 0, 4])
+		var b := K.card("page", {"id": t[0]}, true, 2,
+			K.sb(Color("#efe9db", 0.35), Color("#8c8272", 0.22), [1, 1, 1, 1], 4),
+			K.sb(Color("#e8e0cf", 0.78), Color("#6b6254", 0.55), [1, 1, 1, 1], 4),
+			K.sb(Color("#fbf8f0", 0.98), Color("#8a7e6b", 0.72), [1, 1, 1, 1], 4), [0, 4, 0, 4])
 		b.on = on
-		b.custom_minimum_size = Vector2(70, 60 if album() else 66)   # 册页：页签框不顶到画面上沿
+		b.custom_minimum_size = Vector2(74, 58)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var box := K.content(b)
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
 		var ic: Control
-		if t[2] == "rep": ic = K.icon_rect(K._tex(REP_ICON), 38.0, true)
-		else: ic = K.painted("nav", t[2], 38.0)
+		if t[2] == "rep": ic = K.icon_rect(K._tex(REP_ICON), 34.0, true)
+		else: ic = K.painted("nav", t[2], 34.0)
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		box.add_child(ic)
-		var nm := K.lab(t[1], 14, Color("#785123") if on else Color("#403321"), on, 3)
+		var nm := K.lab(t[1], 14, Color("#a32e23") if on else Color("#3a342c"), on, 3)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(nm)
 		if on:
 			b.under.append(func(ci: CanvasItem, r: Rect2):
+				ci.draw_rect(Rect2(6, 0, r.size.x - 12, 3), Color("#b03528"))
 				var cx := r.size.x / 2
-				ci.draw_colored_polygon(PackedVector2Array([Vector2(cx - 6, r.size.y + 3), Vector2(cx + 6, r.size.y + 3), Vector2(cx, r.size.y + 9)]), Color("#ae8842")))
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(cx - 5, r.size.y + 1), Vector2(cx + 5, r.size.y + 1), Vector2(cx, r.size.y + 7)]), Color("#b03528")))
 		nav.add_child(b)
-	var exit := K.btn("", "back", {}, "", 16, [16, 4, 10, 4], 40)
-	exit.custom_minimum_size.x = 92
-	exit.position = Vector2(1280 - 34 - 92, (hh - BAND - 40) / 2)
+	var exit := K.btn("", "back", {}, "", 16, [14, 4, 14, 4], 38)
+	exit.custom_minimum_size.x = 96
+	exit.position = Vector2(1280 - 34 - 96, (hh - BAND - 38) / 2 + 2)
+	for pair in [["normal", Color("#faf6ec", 0.85), Color("#7d7363", 0.6)], ["hover", Color("#ebe3d0", 0.96), Color("#4a4339", 0.85)], ["pressed", Color("#dfd5be"), Color("#4a4339")]]:
+		var esb := K.sb(pair[1], pair[2], [1, 1, 1, 1], 4)
+		exit.add_theme_stylebox_override(pair[0], esb)
 	var eh := K.hbox(4); eh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	eh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); eh.alignment = BoxContainer.ALIGNMENT_CENTER
-	var e1 := K.lab("‹ 返回" if album() else "返回", 16, K.INK, false, 2); e1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var e2 := K.lab("Esc", 11); e2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var e1 := K.lab("‹ 返回", 15, Color("#2c2720"), false, 2); e1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	eh.add_child(e1)
-	if not album(): eh.add_child(e2)   # 册页：照预览图只写“‹ 返回”，Esc 写在页脚提示里
 	exit.add_child(eh)
 	head.add_child(exit)
 	return head
 
-## 左侧队员列（队伍、武学、行囊、装备四页）：结伴人物圆头像 74 + 名，选中朱红圈与朱红名签；不足 4 位补空圈
+## 左侧队员列（队伍、武学、行囊、装备四页）：素宣淡墨纵带 + 细墨收边 + 清墨/朱砂名签
 func _rail() -> Control:
 	var rail := Control.new()
 	rail.position = Vector2(0, _hh()); rail.size = Vector2(RAIL_W, 720 - _hh() - _hf())
 	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rail.draw.connect(func():
-		if album():   # 册页：头像列和人物栏之间一道通到顶的细褐线（预览图 B）；队伍页左下一丛淡墨竹石，压在按钮和字下面
-			if s.page == "party":
-				var bb := K._tex(K.KIT_DIR + "bamboo.png")
-				if bb: rail.draw_texture_rect(bb, Rect2(0, rail.size.y - 300, 186, 300), false, Color(1, 1, 1, 0.6))
-			rail.draw_rect(Rect2(RAIL_W - 4, 0, 1.5, rail.size.y), Color("#b4925f", 0.8)); return
-		rail.draw_rect(Rect2(RAIL_W - 6, 18, 1, rail.size.y - 36), Color(K.FRAME_LINE, 0.35)))
+		rail.draw_rect(Rect2(0, 0, RAIL_W, rail.size.y), Color("#f1ece0", 0.74))
+		Paint.grad(rail, Rect2(RAIL_W, 0, 8, rail.size.y), [[0.0, Color("#3a352d", 0.09)], [1.0, Color("#3a352d", 0.0)]], true)
+		rail.draw_line(Vector2(RAIL_W - 1.0, 0), Vector2(RAIL_W - 1.0, rail.size.y), Color("#7a7162", 0.42), 1.0))
 	var col := K.vbox(10)
-	col.position = Vector2(14, 20); col.size = Vector2(RAIL_W - 28, rail.size.y - 40)
+	col.position = Vector2(14, 18); col.size = Vector2(RAIL_W - 28, rail.size.y - 36)
 	rail.add_child(col)
 	var ids: Array = roster().map(func(r): return r.id)
 	var party: bool = s.page == "party"
-	# 11-09 第四十七轮 A：队伍页这列列出全部结伴人物（出战的在前、头像角上盖朱红“战”字）；
-	# 第四十八轮：行囊、武学、装备几页也用同一列（同样的顺序、格数、“战”字），底下两个按钮仍只在队伍页
 	var act: Array = active()
 	ids = act.duplicate() + ids.filter(func(x): return not act.has(x))
 	var w := 78.0; var h := 96.0 if RAIL_STYLE != "tag" else 104.0
-	var slots := clampi(ids.size() + 1, 1, 4)   # 空位只留一个“＋”（队伍页底下还要放两个按钮）
-	if album(): slots = clampi(ids.size(), 1, 4)   # 册页：预览图 B 没有空位框，编成走底下“调整编成”
+	var slots := clampi(ids.size(), 1, 4)
 	for i in slots:
 		var a = actor(ids[i]) if i < ids.size() else null
 		var on: bool = a != null and a.id == s.actor
@@ -417,39 +443,40 @@ func _rail() -> Control:
 		box.alignment = BoxContainer.ALIGNMENT_BEGIN
 		box.add_child(K.rail_face(a.id if a else "", RAIL_STYLE, w, h, on, str(a.name).substr(0, 1) if a else "", "战" if a and act.has(a.id) else ""))
 		if a:
-			var nm := K.lab(a.name, 15, Color("#a8352a") if on else K.INK, on, 4)
+			var nm := K.lab(a.name, 15, Color("#a8352a") if on else Color("#2e2922"), on, 4)
 			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(nm)
 		col.add_child(b)
 	if party:
 		col.add_child(K.expand(K.spacer(), 1, false, true))
 		var fb := K.btn("调整编成", "formation", {}, "", 12, [6, 4, 6, 4], 32)
+		for pair in [["normal", Color("#faf6ec", 0.88), Color("#857b6b", 0.58)], ["hover", Color("#ebe3d0", 0.96), Color("#524a3f", 0.82)], ["pressed", Color("#dfd5be"), Color("#524a3f")]]:
+			fb.add_theme_stylebox_override(pair[0], K.sb(pair[1], pair[2], [1, 1, 1, 1], 4))
+		for fc in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: fb.add_theme_color_override(fc, Color("#2c2720"))
 		col.add_child(fb)
-		var pet := K.card("pet", {}, false, 4, K.sb(Color("#f7f2dfb8"), Color("#8d794f80"), [1, 1, 1, 1], 3), null, null, [6, 2, 6, 2])
+		var pet := K.card("pet", {}, false, 4, K.sb(Color("#faf6ec", 0.88), Color("#857b6b", 0.58), [1, 1, 1, 1], 4), K.sb(Color("#ebe3d0", 0.96), Color("#524a3f", 0.82), [1, 1, 1, 1], 4), null, [6, 2, 6, 2])
 		pet.custom_minimum_size = Vector2(0, 32)
-		K.content(pet).add_child(K.painted("nav", "pet", 24))
-		K.content(pet).add_child(K.lab("同行宠物", 12))
+		K.content(pet).add_child(K.painted("nav", "pet", 22))
+		K.content(pet).add_child(K.lab("同行宠物", 12, Color("#2c2720")))
 		col.add_child(pet)
 	return rail
 
-## 页脚：居中操作提示，右侧 .qj-live 播报
+## 页脚：素宣淡墨细带 + 细墨顶线 + 清墨键帽提示 + 右侧朱褐播报
 func _footer(_v: Dictionary) -> Control:
 	var f := Control.new()
 	f.position = Vector2(0, 720 - _hf()); f.size = Vector2(1280, _hf())
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var BAND := 12.0 if album() else 0.0
 	f.draw.connect(func():
-		if album(): K.album_band(f, 0, BAND); return   # 册页：页脚也是纸，上沿一道金色锦边
-		f.draw_rect(Rect2(Vector2.ZERO, f.size), Color("#ebe3cfd8"))
-		f.draw_rect(Rect2(0, 0, 1280, 1), Color(K.FRAME_LINE, 0.45)))
-	var b := K.lab(HINTS.get(s.page, "悬停查看 · 点击选择 · Q / E 翻页 · Z / C 切人 · Esc 返回"), 13, Color("#51412b"), false, 2)
-	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	b.position = Vector2(0, BAND); b.size = Vector2(1280, _hf() - BAND)
+		f.draw_rect(Rect2(Vector2.ZERO, f.size), Color("#f1ece0", 0.86))
+		f.draw_line(Vector2(0, 0.5), Vector2(1280, 0.5), Color("#7a7162", 0.42), 1.0))
+	var b := K.klab(HINTS.get(s.page, HINT_DEFAULT), 13, Color("#3a342c"), 2)
+	b.position = Vector2(roundf((1280 - b.size.x) / 2), roundf(BAND + (_hf() - BAND - b.size.y) / 2 - 2))
 	f.add_child(b)
-	live = K.lab("", 12, Color("#785622"), true)
+	live = K.lab("", 12, Color("#9a3226"), true)
 	live.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; live.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	live.clip_text = true
-	live.position = Vector2(1280 - 34 - 380, BAND); live.size = Vector2(380, _hf() - BAND)
+	live.position = Vector2(1280 - 34 - 380, BAND - 2); live.size = Vector2(380, _hf() - BAND)
 	f.add_child(live)
 	return f
 
@@ -500,9 +527,10 @@ func click(node: Control) -> void:
 			else: draw()
 			return
 	var mod = PAGES.get(s.page)
-	if mod and mod.handle(self, act, node): return
-	for k in PAGES:
-		if PAGES[k] != mod and PAGES[k].handle(self, act, node): return
+	var done: bool = mod != null and mod.handle(self, act, node)
+	if not done:
+		for k in PAGES:
+			if PAGES[k] != mod and PAGES[k].handle(self, act, node): done = true; break
 
 func double_click(node: Control) -> void:
 	var mod = PAGES.get(s.page)
@@ -527,7 +555,7 @@ func _render_overlay() -> void:
 		if modal:
 			# 居中弹窗（存档管理等）：题签在框顶，右上角 ×
 			dim.color = Color("#1e1a1366")
-			drawer = K.titled(d.title, null, [6, 26, 6, 4])
+			drawer = K.titled(d.title, null, [6, 26, 6, 4], true)
 			(drawer.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color("#f6f0e2")
 			drawer.position = Vector2(270, 82); drawer.size = Vector2(740, 590)
 			drawer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -601,6 +629,9 @@ func _render_overlay() -> void:
 func hover(node: Control, delay: float) -> void:
 	if s.detail != null or s.confirm != null or tip == null: return
 	var key: String = node.get_meta("tip")
+	# 2026-11-17 用户试玩：装备页悬停包裹里的装备时，中栏「换装比较」跟着换（页面自己有 on_hover 的才调）
+	var hm = PAGES.get(s.page)
+	if hm and hm.has_method("on_hover"): hm.on_hover(self, node)
 	_hover_timer = get_tree().create_timer(delay) if delay > 0 else null
 	if _hover_timer:
 		var t := _hover_timer
@@ -617,9 +648,39 @@ func hover(node: Control, delay: float) -> void:
 	var tl: Vector2 = inv * r.position
 	var br: Vector2 = inv * r.end
 	var w := maxf(280, tip.get_combined_minimum_size().x); var h := tip.get_combined_minimum_size().y
-	var x := br.x + 12
-	if x + w > 1280 - 12: x = tl.x - w - 12
-	tip.position = Vector2(clampf(x, 12, 1280 - w - 12), clampf(tl.y, 12, 720 - h - 12))
+	tip.position = tip_place(tl, br, Vector2(w, h), _tip_keepclear(inv))
+
+## 2026-12-01 终验复玩 C-22：行囊里悬停器物，浮签照旧贴在格子右边，正好压住右栏「器物详情」的说明和属性名。
+## 通用规则：页面里挂了 meta "tip_keepclear" 的栏（详情栏这类，浮签说的它本来就写着）不让浮签压；
+## 依次试格子右边、左边、下边、上边，取第一个整块在画面里又不压这些栏的；都不行取压得最少的。没有要让的栏时同原来（右边，放不下去左边）
+func _tip_keepclear(inv: Transform2D) -> Array:
+	var out := []
+	for n in main.find_children("*", "", true, false) if main != null else []:
+		if n is Control and n.has_meta("tip_keepclear") and n.is_visible_in_tree():
+			var r: Rect2 = n.get_global_rect()
+			out.append(Rect2(inv * r.position, r.size))
+	return out
+
+static func tip_place(tl: Vector2, br: Vector2, sz: Vector2, keep: Array) -> Vector2:
+	var cl := func(p: Vector2) -> Vector2: return Vector2(clampf(p.x, 12, 1280 - sz.x - 12), clampf(p.y, 12, 720 - sz.y - 12))
+	var cands := [Vector2(br.x + 12, tl.y), Vector2(tl.x - sz.x - 12, tl.y), Vector2(tl.x, br.y + 8), Vector2(tl.x, tl.y - sz.y - 8)]
+	if keep.is_empty():
+		var x := br.x + 12
+		if x + sz.x > 1280 - 12: x = tl.x - sz.x - 12
+		return cl.call(Vector2(x, tl.y))
+	var best: Vector2 = cl.call(cands[0]); var best_a := INF
+	for c in cands:
+		var fits: bool = c.x >= 12 and c.y >= 12 and c.x + sz.x <= 1280 - 12 and c.y + sz.y <= 720 - 12
+		var p: Vector2 = cl.call(c)
+		var a := 0.0
+		for k in keep:
+			var ov: Rect2 = Rect2(p, sz).intersection(k)
+			a += ov.get_area()
+		if fits and a <= 0.0: return p
+		# 压到格子本身也算一点代价（夹回画面里后可能盖住自己指着的格子）
+		var self_ov: float = Rect2(p, sz).intersection(Rect2(tl, br - tl)).get_area() * 0.5
+		if a + self_ov < best_a: best_a = a + self_ov; best = p
+	return best
 
 func leave() -> void:
 	_hover_timer = null
@@ -657,6 +718,27 @@ func tip_content(key: String):
 			if it.reason: small.call(it.reason)
 		"slot":
 			title.call(SLOT_LABEL[id]); para.call("未装备 · 点击挑选器物")
+		"persona":   # 2026-12-01 开局创建页选的性情、秉性（队伍页名字下的小签）
+			var t := Persona.trait_def(id)
+			if t.is_empty():
+				var tp := Persona.temper(id)
+				if tp.is_empty(): return null
+				title.call("性情 · " + str(tp.name)); para.call(str(tp.desc))
+				for line in ["初见更亲近、往后也处得快些：" + "、".join(tp.up_names), "遇事多一手：" + str(tp.knack)]:
+					var tl := K.para(line, 12, Color("#d0b989"), 1.5); tl.custom_minimum_size.x = 244; v.add_child(tl)
+			else:
+				title.call(str(t.name) + " · " + Persona.cost_text(t)); para.call(str(t.desc))
+				var el := K.para(str(t.effect), 13, Color("#d0b989"), 1.6); el.custom_minimum_size.x = 244; v.add_child(el)
+				var nums := Persona.fx_text(id)
+				if nums != "":
+					var nl := K.para("细数：" + nums, 12, Color("#a8d8b0"), 1.5); nl.custom_minimum_size.x = 244; v.add_child(nl)
+		"carry":   # 2026-11-17 用户试玩：队友随身带的东西（队伍页「随身」一行）的悬停说明
+			var r = PAGES.party.TK.find(s.actor, id)
+			if r == null: return null
+			title.call(PAGES.party.TK.label(r))
+			if r.id != null and DB.ITEMS.get(r.id, {}).get("desc"): para.call(str(DB.ITEMS[r.id].desc))
+			if int(r.tier) > 0: small.call("%s · 拿走好感 −%d" % [PAGES.party.TK.TIER_NAME[r.tier], r.cost])
+			small.call("点击查看，好感够了可以开口拿" if r.ok else str(r.why))
 		"inner":
 			var k = QJModel.inspect_inner(QJModel.current(), s.actor, id)
 			if k == null: return null
@@ -784,6 +866,9 @@ func _arrow_focus(k: int, scope: Control) -> void:
 ## 菜单未开时的热键：B 行囊、K 武学、L 行记、Esc 设置（I 由 World 经 UI.toggle_menu 进来）
 func _unhandled_input(ev: InputEvent) -> void:
 	if s.open or not (ev is InputEventKey) or not ev.pressed or ev.echo: return
+	# 2026-11-30 战斗里的 Esc／K 是“返回”，归战斗（battle.gd 的按键表）；菜单的输入回调排在战斗前面，
+	# 能开菜单时（调试入口、从培养打开过菜单的标记）会把 Esc 抢去开设置页，子菜单就退不回。战斗中一律不接热键
+	if G.mode == "battle": return
 	if ev.ctrl_pressed or ev.meta_pressed or ev.alt_pressed: return
 	var hot := {KEY_B: "bag", KEY_K: "skill", KEY_L: "quest", KEY_ESCAPE: "sys"}
 	if not hot.has(ev.keycode) or not can_open() or UI.panel_open(): return
@@ -867,6 +952,31 @@ func debug_start(tab: String) -> void:
 		open("sys"); PAGES.sys._save_manager(self, "active"); return
 	if tab == "bag-pick":   # 截图用：行囊选中金疮药，看右侧详情
 		open("bag"); s.selected = "pill"; draw(); return
+	if tab.begins_with("equip-") or tab.begins_with("carry-"):
+		# 2026-11-17 截图用：--menu=equip-ye 装备页选中此人（穿上两件、选中一件看比较）；
+		# --menu=carry-ye 队伍页看此人的随身（好感 36）；--menu=carry-ye-open 再打开随身抽屉；--menu=carry-ye-low 好感不够时的抽屉
+		var who2 := tab.get_slice("-", 1)
+		G.S.party = ["ye"] if who2 == "ye" else ["ye", who2]
+		if tab.begins_with("equip-"):
+			open("equip", who2); commit("equip", {"itemId": "cloth"}); commit("equip", {"itemId": "qh_herb_pouch"})
+			s.selected = "charm"; draw(); return
+		var pp = PAGES.party.TK.person_of(who2)
+		if pp != null:
+			Npc.core.bond_unlock(pp.id); Npc.core.bond_raw(pp.id).score = 12 if tab.ends_with("-low") else 36
+		open("party", who2)
+		if tab.ends_with("-open") or tab.ends_with("-low"): PAGES.party.mate_bag(self)
+		return
+	if tab in ["quest-cult", "people-ye", "people-aunt"]:   # 截图用（2026-11-30）：培养阶段的行记任务页（“继续当前行程”按钮）／人物图鉴（关联人物说明）
+		G.S.qiheChapter.stage = "cultivation"; G.S.chapter = 2; G.S.sect = "guiyun"
+		var cs := CuCore.initial(); cs.joined = true; cs.facts.joined = true; G.S.cultivation = cs
+		G.S.party = ["ye"]
+		open("quest")
+		if tab.begins_with("people-"):
+			s.journalView = "people"; s.journalPersonId = tab.get_slice("-", 1)
+			draw()
+		return
+	if tab == "party-cond":   # 截图用（2026-11-25）：主角挂上“疲惫”“休整充足”两个状态，看右栏「获得状态」展开的样子
+		open("party", "hero"); s.actor = "hero"; QJModel.rec(G.S, "hero").conditions = [{"id": "fatigue"}, {"id": "rested"}]; draw(); return
 	if tab.begins_with("party-"):   # 截图用：--menu=party-peizhigu 让此人同行并选中，看头像和立绘
 		var who := tab.trim_prefix("party-")
 		G.S.party = ["ye"] if who == "ye" else ["ye", who]; open("party"); s.actor = who; draw(); return

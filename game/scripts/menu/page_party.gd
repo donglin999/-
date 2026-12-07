@@ -6,6 +6,7 @@ extends RefCounted
 
 const K := preload("res://scripts/menu/kit.gd")
 const PAGES_SKILL := preload("res://scripts/menu/page_skill.gd")
+const TK := preload("res://scripts/npc/take.gd")   # 2026-11-17 用户试玩：队伍里要能看队友随身带的东西、按关系拿
 const DERIVED_LABEL := {"atk": "攻击", "def": "防御", "mhp": "气血上限", "mmp": "内力上限", "crit": "暴击", "dodge": "闪避", "spd": "身速", "block": "格挡"}
 const COND_LABEL := {"mhp": "气血上限", "mmp": "内力上限", "atk": "攻击", "spd": "速度", "def": "防御"}
 
@@ -47,23 +48,27 @@ static func build(m, v: Dictionary) -> Control:
 ## 左下一丛竹石、右上竹、右下梅（页眉的梅枝、远山在外壳里画）
 static func _build_album(m, v: Dictionary) -> Control:
 	var root := Control.new(); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 素材都压在字下面（栏是透明的，先加的先画）；左下竹石画在头像列里（menu.gd _rail），不然会盖住头像列的按钮
-	_deco(root, "bamboo.png", Control.PRESET_TOP_RIGHT, Vector2(120, 196), Vector2(-6, 4), 0.55, true, false)
-	_deco(root, "plum.png", Control.PRESET_BOTTOM_RIGHT, Vector2(170, 52), Vector2(2, 2), 0.85, true, false)
-	var top := K.hbox(0); top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(top)
-	var a := K.margin(14, 10, 16, 8); a.custom_minimum_size.x = 352
-	var av := K.vbox(4); a.add_child(av)
-	av.add_child(K.seal_title("人物", 16, true)); var pp := _person(m, v); K.expand(pp, 1, true, true); av.add_child(pp)
+	var mg := K.margin(14, 12, 16, 10); mg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(mg)
+	var top := K.hbox(10)
+	mg.add_child(top)
+	# 左栏：人物档案（宋风细墨云纹九宫格框，文字落于素宣之上）
+	var a := PanelContainer.new(); a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.add_theme_stylebox_override("panel", K.frame_sb([22, 18, 22, 18]))
+	a.custom_minimum_size.x = 360
+	var av := K.vbox(3); a.add_child(av)
+	av.add_child(K.sect_title("人物")); var pp := _person(m, v); K.expand(pp, 1, true, true); av.add_child(pp)
 	top.add_child(a)
-	top.add_child(K.album_strip())
+	# 中栏：人物立绘舞台
 	var mid := _art_stage(m, v, "assets/ui/jianghu-v4/%s/%s.webp" % [m.FIG_DIR, K.portrait_key(v.id)])
 	K.expand(mid, 1, true, true)
 	top.add_child(mid)
-	top.add_child(K.album_strip())
-	var c := K.margin(18, 10, 16, 8); c.custom_minimum_size.x = 352
-	var cv := K.vbox(4); c.add_child(cv)
-	cv.add_child(K.seal_title("武学与状态")); var mm := _martial(m, v); K.expand(mm, 1, true, true); cv.add_child(mm)
+	# 右栏：武学与状态（宋风细墨云纹九宫格框）
+	var c := PanelContainer.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_theme_stylebox_override("panel", K.frame_sb([22, 18, 22, 18]))
+	c.custom_minimum_size.x = 360
+	var cv := K.vbox(3); c.add_child(cv)
+	cv.add_child(K.sect_title("武学与状态")); var mm := _martial(m, v); K.expand(mm, 1, true, true); cv.add_child(mm)
 	top.add_child(c)
 	return root
 
@@ -102,12 +107,35 @@ static func _build_old(m, v: Dictionary) -> Control:
 	col.add_child(_tray(m))
 	return root
 
+## 2026-12-01 开局创建页选的性情与秉性：名字下面一行小签，悬停看说明（menu.gd tip_content "persona"）。寻常萧白不显示
+const PERSONA_COL := {"gold": Color("#a8741c"), "blue": Color("#3f6c95"), "green": Color("#4f7f55"), "mixed": Color("#7a5a36"), "neg": Color("#a8352a")}
+static func _persona_row(b: VBoxContainer) -> void:
+	var c := Persona.of()
+	if c.is_empty(): return
+	var row := HFlowContainer.new(); row.add_theme_constant_override("h_separation", 4); row.add_theme_constant_override("v_separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var chip := func(text: String, col: Color, tip: String):
+		var p := K.panel(Color(col, 0.08), Color(col, 0.55), [1, 1, 1, 1], [5, 1, 5, 1])
+		p.mouse_filter = Control.MOUSE_FILTER_STOP
+		p.set_meta("tip", tip)
+		p.add_child(K.lab(text, 12, col.darkened(0.1), true))
+		row.add_child(p)
+	if str(c.get("temper", "")) != "":
+		chip.call("性情 · " + Persona.temper(c.temper).name, Color("#6c5838"), "persona:" + str(c.temper))
+	for id in c.get("traits", []):
+		var t := Persona.trait_def(id)
+		chip.call(t.name, PERSONA_COL[Persona.grade_of(t)], "persona:" + str(id))
+	if row.get_child_count(): b.add_child(row)
+
 ## 面板一「人物」：名、身份 · 等级、气血内力修为、五维（小图标）、八项战斗数值、按钮
 static func _person(m, v: Dictionary) -> Control:
 	var b := K.vbox(3)
 	# 11-10 B 版“继续改”：照预览图字更大更黑（名字粗黑、说明不再用灰字）
-	b.add_child(K.lab(v.name, 32, Color("#231a12"), true, 6))
+	var nl := K.lab(v.name, 32, Color("#231a12"), true, 6)
+	nl.tooltip_text = _intro(v); nl.mouse_filter = Control.MOUSE_FILTER_PASS   # 2026-11-25：人物简介的悬停从立绘题签挪到这里
+	b.add_child(nl)
 	b.add_child(K.lab("%s · %s级" % [v.role if v.role else "江湖同伴", v.level], 15, Color("#3d3326"), false, 2))
+	if v.id == "hero": _persona_row(b)
 	if v.get("relationship"):
 		b.add_child(K.lab("♡ %s %s/100" % [v.relationship.stage, v.relationship.score], 13))
 	b.add_child(K.spacer(2))
@@ -143,6 +171,8 @@ static func _person(m, v: Dictionary) -> Control:
 	b.add_child(K.rule(Color(K.FRAME_LINE, 0.4)))
 	var g := K.grid(2, 22, 5)
 	for k in DERIVED_LABEL:
+		# 2026-11-25 去重：气血上限、内力上限就是上面气血条、内力条斜线后的数，同屏不再写第二遍（「属性详情」里仍列全）
+		if k in ["mhp", "mmp"]: continue
 		var r := K.hbox(4); K.expand(r)
 		r.add_child(K.expand(K.lab(DERIVED_LABEL[k], 14, Color("#2f2519"))))
 		r.add_child(K.lab(str(v.derived.get(k, 0)) + ("%" if k in ["crit", "dodge", "block"] else ""), 14, Color("#231a12")))
@@ -151,8 +181,82 @@ static func _person(m, v: Dictionary) -> Control:
 	if m.BIG_FIG:   # 11-09 第四十七轮验收：装备从立绘右下角挪到这里（属性下面原先空着）
 		b.add_child(K.rule(Color(K.FRAME_LINE, 0.4)))
 		b.add_child(_equip_list(m, v))
+		var cr = _carry(m, v)
+		if cr != null:
+			b.add_child(K.rule(Color(K.FRAME_LINE, 0.4)))
+			b.add_child(cr)
 	b.add_child(K.expand(K.spacer(), 1, false, true))
 	return b
+
+# ───────── 随身（同行的人自己带的东西）─────────
+# 2026-11-17 用户试玩：“队伍里面无法正常显示队友的包裹有什么”——原先菜单里只有共用行囊，队友自己带的东西（人物表的 bag）只在地图上「观」里看得到。
+# 这里直接摆出来：一行小图标，点了开「随身」抽屉看明细、按关系拿（规则与数值在 scripts/npc/take.gd）
+static func carry_icon(r: Dictionary, sz := 28.0) -> Control:
+	if r.id != null: return K.item_icon(r.id, sz)
+	return K.blot("银" if int(r.money) > 0 else ("？" if r.name == "未知物品" else str(r.name).substr(0, 1)), Color("#8a6a3a") if int(r.money) > 0 else Color("#6d6251"), sz)
+
+static func _carry(m, v: Dictionary):
+	if v.id == "hero": return null
+	var L: Dictionary = TK.list(v.id)
+	if L.person == null: return null
+	var b := K.vbox(3)
+	var hd := K.hbox(6)
+	var t := K.lab("随身", 14, Color("#231a12"), true, 2); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hd.add_child(t)
+	var bl := K.lab("好感 %s %d" % [L.bond.stage, L.bond.score], 13, Color("#7c4a32")); bl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hd.add_child(K.expand(bl))
+	hd.add_child(_pbtn(K.btn("查看 · 拿取", "mateBag", {}, "", 13, [8, 1, 8, 1], 26)))
+	b.add_child(hd)
+	if L.items.is_empty():
+		b.add_child(K.lab("身上没带什么了", 13, Color("#5d5340")))
+		return b
+	var row := K.hbox(2)
+	for r in L.items.slice(0, 5):
+		var c := K.card("mateBag", {"id": r.key, "tip": "carry:" + str(r.key)}, true, 1, K.sb(Color(0, 0, 0, 0)), K.sb(Color("#efe4c966"), Color(0, 0, 0, 0), [0, 0, 0, 0], 4), null, [2, 2, 2, 2])
+		K.expand(c)
+		var box := K.content(c)
+		var ic := carry_icon(r, 30); ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if not r.ok: ic.modulate.a = 0.6
+		box.add_child(ic)
+		var n := K.lab(TK.label(r), 12, Color("#2f2519") if r.ok else Color("#5d5340"))
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.clip_text = true; n.custom_minimum_size.x = 10
+		box.add_child(n)
+		row.add_child(c)
+	b.add_child(row)
+	return b
+
+## 「随身」抽屉：每样东西一行——图标、名字数量、贵重程度与拿走扣多少；能拿的给「拿」，不能拿的写原因
+static func mate_bag(m) -> void:
+	var who: String = m.s.actor
+	m.detail("%s的随身" % m.actor().name, func(_mm):
+		var L: Dictionary = TK.list(who)
+		var b := K.vbox(10)
+		if L.person == null:
+			b.add_child(K.para("没有随身的东西。")); return b
+		b.add_child(K.lab("好感 %s %d" % [L.bond.stage, L.bond.score], 17, Color("#7c4a32"), true, 2))
+		var rule_txt := []
+		for i in [1, 2, 3]: rule_txt.append("%s的好感 %d 可拿、扣 %d" % [TK.TIER_NAME[i], TK.NEED[i], TK.COST[i]])
+		b.add_child(K.para("开口拿走的东西归进行囊。" + "；".join(rule_txt) + "。", 13, Color("#5d5340"), 1.6))
+		b.add_child(K.rule(Color(K.FRAME_LINE, 0.4)))
+		if L.items.is_empty(): b.add_child(K.para("身上没带什么了。", 14, Color("#5d5340")))
+		for r in L.items:
+			var row := K.hbox(12)
+			var ic := carry_icon(r, 44); ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(ic)
+			var tx := K.vbox(2); tx.size_flags_vertical = Control.SIZE_SHRINK_CENTER; K.expand(tx)
+			tx.add_child(K.lab(TK.label(r), 16, K.INK, true, 1))
+			if int(r.tier) > 0:
+				tx.add_child(K.lab("%s · 拿走好感 −%d" % [TK.TIER_NAME[r.tier], r.cost], 13, Color("#a8352a") if int(r.tier) >= 2 else Color("#5d5340")))
+			if not r.ok:
+				var why := K.para(str(r.why), 13, Color("#9a483d"), 1.5); why.custom_minimum_size.x = 300
+				tx.add_child(why)
+			row.add_child(tx)
+			if r.ok:
+				var bt := K.btn("拿", "mateTake", {"id": r.key}, "primary", 15, [16, 4, 16, 4], 36); bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				row.add_child(bt)
+			b.add_child(row)
+			b.add_child(K.rule(Color(K.FRAME_LINE, 0.25)))
+		return b)
 
 ## 面板二「立绘」：当前人物全身立绘 + 名签 + 三件装备（点了去装备页对应部位）
 static func _figure(m, v: Dictionary) -> Control:
@@ -314,6 +418,7 @@ static func _figure_big(m, v: Dictionary) -> Control:
 
 ## 立绘撑满中栏（11-09 第四十七轮 A）：带意象背景的整张图按高度铺满、两侧裁掉、四边淡出；
 ## 名字竖排（宋体加粗）压在左上，身份竖排在旁（悬停看简介）；装备在左边人物栏
+const SOFT_EDGE := 64.0   # 册页立绘左右各这么宽由实到虚
 static func _art_stage(m, v: Dictionary, bgp: String) -> Control:
 	# B 版：立绘装裱成一幅画——上下锦纹边、中间绢色画心；名字写成竖排题签，下面一方朱红名章。
 	# 册页（album）：画框不再另加米白纸边、四周不留空，上下青灰锦边贴着页眉页脚，左右是金色隔水（预览图 B）
@@ -330,14 +435,44 @@ static func _art_stage(m, v: Dictionary, bgp: String) -> Control:
 			st.draw_rect(r, Color("#efe6cf"))
 			st.draw_rect(r, Color("#b9a578"), false, 1.0)
 			st.draw_rect(r.grow(-5), Color("#cdbb8f"), false, 1.0))
+	# 2026-11-25 质感精修（册页）：画的左右不再用金色竖条卡边，画心和上下锦边一起放进 soft 里，
+	# soft 画一张“中间实、左右两边渐渐透明”的遮罩（clip_children 按它的透明度裁子节点），画就化进两边的纸里
+	var soft: Control = st
+	if al:
+		soft = Control.new(); soft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		soft.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		soft.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		soft.draw.connect(func():
+			var e := minf(SOFT_EDGE, soft.size.x * 0.3)
+			var up := [[0, Color(1, 1, 1, 0)], [0.3, Color(1, 1, 1, 0.16)], [0.65, Color(1, 1, 1, 0.72)], [1, Color.WHITE]]
+			var down := [[0, Color.WHITE], [0.35, Color(1, 1, 1, 0.72)], [0.7, Color(1, 1, 1, 0.16)], [1, Color(1, 1, 1, 0)]]
+			Paint.grad(soft, Rect2(0, 0, e, soft.size.y), up)
+			soft.draw_rect(Rect2(e, 0, soft.size.x - e * 2, soft.size.y), Color.WHITE)
+			Paint.grad(soft, Rect2(soft.size.x - e, 0, e, soft.size.y), down))
+		st.add_child(soft)
 	var inner := Control.new(); inner.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.clip_contents = true
 	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inner.offset_left = PAD; inner.offset_right = -PAD; inner.offset_top = PAD + BAND; inner.offset_bottom = -PAD - BAND
-	st.add_child(inner)
-	var full := QJFitTex.new(); full.cover = true; full.set_tex(Assets.tex(bgp))
-	full.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	full.modulate = Color(1.0, 0.96, 0.88) if al else Color(1.0, 0.97, 0.9)   # 绢色（册页再暖一点，和纸色一致）
-	inner.add_child(full)
+	soft.add_child(inner)
+	var silk := Color(1.0, 0.96, 0.88) if al else Color(1.0, 0.97, 0.9)   # 绢色（册页再暖一点，和纸色一致）
+	if ResourceLoader.exists("res://" + bgp):
+		var full := QJFitTex.new(); full.cover = true; full.set_tex(Assets.tex(bgp))
+		full.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		full.modulate = silk
+		inner.add_child(full)
+	else:
+		# 2026-11-24 这个人还没有带背景版立绘（叶蘅换全身手绘立绘后，旧的带背景版是旧画法、不再读）：原来这里会空着一块。
+		# 先铺这个人的背景板（figplate/<人物 id>.webp，只有景没有人），再把抠图立绘整个放上去；背景板也没有就只放立绘
+		var plp := "assets/ui/jianghu-v4/figplate/%s.webp" % v.id
+		if ResourceLoader.exists("res://" + plp):
+			var pl := QJFitTex.new(); pl.cover = true; pl.set_tex(Assets.tex(plp))
+			pl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			pl.modulate = silk
+			inner.add_child(pl)
+		var fig := K.portrait_view(v.id)
+		fig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fig.offset_top = 8; fig.offset_bottom = -6
+		inner.add_child(fig)
 	for top in [true, false]:
 		var bd: Control
 		if al:
@@ -350,12 +485,16 @@ static func _art_stage(m, v: Dictionary, bgp: String) -> Control:
 		bd.offset_left = PAD; bd.offset_right = -PAD
 		if top: bd.offset_top = PAD; bd.offset_bottom = PAD + BAND
 		else: bd.offset_top = -PAD - BAND; bd.offset_bottom = -PAD
-		st.add_child(bd)
-	var slip: Control = _slip_album(v) if al else _slip_old(v)
-	slip.tooltip_text = _intro(v)
-	slip.mouse_filter = Control.MOUSE_FILTER_PASS
-	slip.position = Vector2(18, PAD + BAND + (16 if al else 12))
-	st.add_child(slip)
+		soft.add_child(bd)
+	# 2026-11-25 去重（册页）：名字、身份、等级在左边人物栏已经写了一遍，画上那根竖题签（同样三样）去掉，
+	# 只留一方朱红名章（像画上的钤印，不算一行字）；人物简介的悬停挪到左栏名字和这方章上
+	var slip: Control = null
+	if not al:
+		slip = _slip_old(v)
+		slip.tooltip_text = _intro(v)
+		slip.mouse_filter = Control.MOUSE_FILTER_PASS
+		slip.position = Vector2(18, PAD + BAND + 12)
+		st.add_child(slip)
 	# 朱红名章（出战的人章上多一个“战”字边款不做，出战标记在左边头像列）
 	var seal := Control.new(); seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var nm := str(v.name)
@@ -370,7 +509,10 @@ static func _art_stage(m, v: Dictionary, bgp: String) -> Control:
 			var cw := UI.song_bold.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			seal.draw_string(UI.song_bold, Vector2((r.size.x - cw) / 2, y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fbeee2"))
 			y += 14)
-	slip.resized.connect(func(): seal.position = slip.position + Vector2((slip.size.x - seal.size.x) / 2, slip.size.y + 8))
+	if slip: slip.resized.connect(func(): seal.position = slip.position + Vector2((slip.size.x - seal.size.x) / 2, slip.size.y + 8))
+	else:
+		seal.position = Vector2(SOFT_EDGE + 6, BAND + 18)
+		seal.tooltip_text = _intro(v); seal.mouse_filter = Control.MOUSE_FILTER_PASS
 	st.add_child(seal)
 	return st
 
@@ -433,17 +575,13 @@ static func _equip_list(m, v: Dictionary) -> Control:
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		box.add_child(ic)
 		var n := K.lab("%s · %s" % [m.SLOT_LABEL[k], str(DB.ITEMS.get(id, {}).get("name", id)) if id else "未装备"], 13, Color("#2f2519") if id else Color("#5d5340"))
-		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.clip_text = true
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; K.fit_text(n, 11, true)   # 放不下先缩字，再放不下折两行（12-01 K-12）
 		box.add_child(n)
 		eq.add_child(c)
 	return eq
 
-## 册页按钮：米黄实底、褐边、小圆角（预览图 B 的“属性详情”“分配”）
+## 人物栏里的小按钮：2026-11-25 起用公用的浅墨切角样式（K.style_btn），不再单独配色
 static func _pbtn(b: Button) -> Button:
-	for st in ["normal", "hover", "pressed", "focus"]:
-		var fill := Color("#efe0c0") if st == "normal" else (Color("#f5e9cf") if st == "hover" else Color("#e6d3ab"))
-		b.add_theme_stylebox_override(st, K.sb(fill, Color("#a8875a"), [1, 1, 1, 1], 4, [8, 1, 8, 1]))
-	b.add_theme_color_override("font_color", Color("#2f2519")); b.add_theme_color_override("font_hover_color", Color("#231a12"))
 	return b
 
 ## 人物简介（原“武学与性情”栏底部那段，11-09 挪到名字的悬停里）
@@ -651,6 +789,8 @@ static func states(v: Dictionary) -> Array:
 			out.append({"id": "mood", "name": mname, "good": mult > 1.0, "effect": "修炼收获 ×%s" % str(mult), "source": "培养模式里的心境", "recovery": "心境变了就随之改变"})
 	return out
 
+const STATES_MIN_H := 92.0   # 获得状态那个框的最小高度，有没有状态都一样
+
 static func state_by_id(v, id: String):
 	if v == null: return null
 	for x in states(v):
@@ -658,24 +798,29 @@ static func state_by_id(v, id: String):
 	return null
 
 static func _states_block(v: Dictionary) -> Control:
-	# 固定高度的一块：卷轴小标题＋淡纸底框，没有状态也占满这块，写明这里会出现什么
+	# 固定高度的一块：卷轴小标题＋淡纸底框，没有状态也占满这块（不缩成一行），有状态时词签排在框里。
+	# 2026-11-25 质感精修曾把空态收成一行；用户当天拍板（t1125-165316-fe51 d1）“改回固定高度的框”，
+	# 与 11-10 第四十七轮的意见一致。框保留精修的画法：淡线、小圆角，不用原先那圈深色直角框
 	var b := K.vbox(6)
 	b.add_child(K.wash_head("获得状态"))
-	var area := K.panel(Color("#ebdcc0b0"), Color("#b4925f", 0.55), [1, 1, 1, 1], [10, 8, 10, 8])
-	area.custom_minimum_size.y = 92
-	# B 版：框底一抹淡墨远山（生图素材）
+	var area := K.panel(Color("#ebdcc088"), Color(K.FRAME_LINE, 0.32), [1, 1, 1, 1], [10, 8, 10, 8])
+	var st := area.get_theme_stylebox("panel") as StyleBoxFlat
+	st.set_corner_radius_all(6); st.anti_aliasing = true
+	area.custom_minimum_size.y = STATES_MIN_H
+	# 框底一抹淡墨远山（生图素材），两边各让出圆角
 	var ls := K._tex(K.KIT_DIR + "landscape.png")
 	if ls: area.draw.connect(func():
-		var w := area.size.x - 4; var h := w * ls.get_height() / ls.get_width()
-		area.draw_texture_rect(ls, Rect2(2, area.size.y - h - 2, w, h), false, Color(1, 1, 1, 0.55)))
+		var w := area.size.x - 12; var h := w * ls.get_height() / ls.get_width()
+		area.draw_texture_rect(ls, Rect2(6, area.size.y - h - 2, w, h), false, Color(1, 1, 1, 0.55)))
 	K.expand(area, 1, false, true)
 	b.add_child(area)
 	var list := states(v)
 	if list.is_empty():
 		var e := K.vbox(4); e.alignment = BoxContainer.ALIGNMENT_CENTER
-		# 11-10 B 版“继续改”：照预览图只写“暂无状态”，说明挪到悬停
+		# 11-10 B 版“继续改”：照预览图只写“暂无状态”，说明放在悬停
 		var t1 := K.lab("暂无状态", 16, Color("#5d4a30"), false, 4); t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		e.add_child(t1)
+		area.mouse_filter = Control.MOUSE_FILTER_PASS
 		area.tooltip_text = "疲惫、轻伤、休整充足、心境好坏，都会记在这里"
 		area.add_child(e)
 		return b
@@ -684,7 +829,7 @@ static func _states_block(v: Dictionary) -> Control:
 	for x in list:
 		var col := Color("#3f7d5a") if x.good else Color("#7d3f63")
 		var c := K.card("stateTag", {"id": x.id, "tip": "cond:" + x.id}, false, 0,
-			K.sb(Color("#e3f0e6") if x.good else Color("#f0e1ea"), Color(col, 0.7), [1, 1, 1, 1], 4), K.sb(Color("#d6eadb") if x.good else Color("#ead2df"), col, [1, 1, 1, 1], 4), null, [8, 2, 8, 2])
+			K.sb(Color("#e3f0e6") if x.good else Color("#f0e1ea"), Color(col, 0.55), [1, 1, 1, 1], 9), K.sb(Color("#d6eadb") if x.good else Color("#ead2df"), col, [1, 1, 1, 1], 9), null, [10, 2, 10, 2])
 		K.content(c).add_child(K.lab(("↑ " if x.good else "↓ ") + str(x.name), 12, col, true))
 		f.add_child(c)
 	area.add_child(f)
@@ -843,6 +988,18 @@ static func handle(m, act: String, node: Control) -> bool:
 				m.notify(q.reason); return true
 			m.confirm("为%s投入%d点历练，培养「%s」（%s→%s），剩余%d点？" % [q.name, q.cost, q.label, q.before, q.after, q.balanceAfter],
 				func(): m.commit("spendInsight", {"actorId": d.actorId, "target": d.target, "amount": d.amount, "expectedCost": q.cost}, func(): m.s.insightDraft = null))
+		"mateBag": mate_bag(m)
+		"mateTake":
+			var r = TK.find(m.s.actor, str(id))
+			if r == null or not r.ok:
+				m.notify(str(r.why) if r else "这样东西已经不在了"); return true
+			var who: String = m.s.actor
+			var nm: String = m.actor().name
+			var bd: Dictionary = TK.list(who).bond
+			m.confirm("向%s开口，拿走%s？好感 −%d（现在 %s %d）。" % [nm, TK.label(r), int(r.cost), bd.stage, bd.score], func():
+				var res: Dictionary = TK.take(who, str(id))
+				m.draw()
+				m.notify(str(res.msg)))
 		"pet": pet_detail(m)
 		"petFeed": m.confirm("消耗 1 个馒头喂食同行宠物？", func(): m.commit("feedPet", {"itemId": "bun"}))
 		"petEquip": m.commit("equipPet", {"itemId": "collar"})

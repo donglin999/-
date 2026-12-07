@@ -17,6 +17,10 @@ const ICON_ALIAS := {"qh_practice_staff": "club", "qh_staff_notes": "bf_note"}
 
 # ───────── 文字 ─────────
 ## 标签：size 字号 px；spacing 字距 px（CSS letter-spacing）
+## 带键帽的一行（2026-12-02 第四批，文字里〔Q〕画成键帽，见 ui/keycap.gd）
+static func klab(text: String, size := 16, col := INK, spacing := 0.0) -> Control:
+	return preload("res://scripts/ui/key_hint.gd").make(text, size, col, Paint.font(UI.song, size, spacing / float(size)) if spacing != 0.0 else UI.song)
+
 static func lab(text: String, size := 16, col := INK, bold := false, spacing := 0.0, sans := false) -> Label:
 	var base: Font = (UI.sans_bold if bold else UI.sans) if sans else (UI.song_bold if bold else UI.song)
 	var l := Label.new()
@@ -25,6 +29,30 @@ static func lab(text: String, size := 16, col := INK, bold := false, spacing := 
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+## 单行标签放不下时缩字，最小缩到 min_size（2026-12-01 培养终验 K-12：“桃木剑（归云谷借用）”在队伍页、装备页被截成“桃木剑（归云谷”）。
+## 缩到最小仍放不下：wrap 为真且名字带括注时从括号前折成两行（不截字），否则截断。按标签实际宽度算，宽度变了重算
+static func fit_text(l: Label, min_size := 10, wrap := false) -> Label:
+	var full := l.get_theme_font_size("font_size")
+	l.clip_text = true
+	var wl := weakref(l)
+	var fit := func():
+		var x: Label = wl.get_ref()
+		if x == null or x.size.x <= 1.0 or x.has_meta("fit_wrapped"): return
+		var f := x.get_theme_font("font")
+		var s := full
+		while s > min_size and f.get_string_size(x.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > x.size.x: s -= 1
+		var cut := x.text.find("（")
+		if wrap and cut > 0 and f.get_string_size(x.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > x.size.x:
+			# 缩到下限仍放不下、名字又带括注（“桃木剑（归云谷借用）”）：恢复原字号，从括号前折成两行，不把括号里的字拆开；只改显示
+			x.set_meta("fit_wrapped", true)
+			x.add_theme_font_size_override("font_size", full)
+			x.clip_text = false
+			x.text = x.text.substr(0, cut) + "\n" + x.text.substr(cut)
+			return
+		if s != x.get_theme_font_size("font_size"): x.add_theme_font_size_override("font_size", s)
+	l.resized.connect(fit)
 	return l
 
 ## 多行自动换行的段落；max_lines>0 时截断（CSS -webkit-line-clamp）
@@ -36,6 +64,9 @@ static func para(text: String, size := 15, col := INK, line_h := 1.8, max_lines 
 	if max_lines > 0:
 		l.max_lines_visible = max_lines
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	else:
+		# 2026-12-01 画面审查：行记进展记录“……都已记/下。”末行剩一个字；江湖菜单的段落按实际宽度走排版层断行（末行至少三个字、标点不放行首）
+		Typeset.attach(l)
 	return l
 
 # ───────── 样式盒 ─────────
@@ -116,22 +147,70 @@ void fragment() {
 }"""
 		_rim_mat = ShaderMaterial.new(); _rim_mat.shader = sh
 	return _rim_mat
-static func titled(title: String, child: Control = null, pad := [16, 30, 16, 14]) -> PanelContainer:
-	var fbg := Color(FRAME_BG, 0.8) if Menu.PAGE_BG == "glass" else FRAME_BG   # 整页底“面板微透”方案（待选）
-	var fl := line_col()
-	var p := panel(fbg, Color(fl, 0.7), [1, 1, 1, 1], pad if title != "" else [pad[0], pad[3], pad[2], pad[3]])
-	p.draw.connect(func():
-		var r := Rect2(Vector2.ZERO, p.size)
-		var k := 9.0
-		for c in [[r.position, Vector2(1, 1)], [Vector2(r.end.x, r.position.y), Vector2(-1, 1)], [Vector2(r.position.x, r.end.y), Vector2(1, -1)], [r.end, Vector2(-1, -1)]]:
-			var o: Vector2 = c[0] + c[1] * 4
-			p.draw_line(o, o + Vector2(c[1].x * k, 0), fl, 1.0)
-			p.draw_line(o, o + Vector2(0, c[1].y * k), fl, 1.0)
-		if title == "": return
-		# 11-10 第五十轮第 1 题选 B（册页题跋）：题签改成靠左的朱印式小匾（淡墨一抹作底、朱红双线框、朱红字），各页统一
-		seal_plaque(p, Vector2(14, -14), title, 16))
+## 2026-12-07 宋风清雅水墨九宫格（menu_frame_ink.png）：细墨笔双线＋青绿云气回纹角饰＋通透宣纸内芯，
+## 框外题签采用清墨粗宋＋朱砂小印，在明亮淡雅水墨远山宣纸底图上留白通透。
+const MENU_FRAME_B := "assets/ui/char-create/menu_frame_ink.png"
+static func frame_sb(pad := [22, 18, 22, 18]) -> StyleBox:
+	var t := _tex(MENU_FRAME_B)
+	if t == null:
+		return sb(Color("#fbf8f0f2"), Color("#6b6254"), [1, 1, 1, 1], 4, pad)
+	var s := StyleBoxTexture.new()
+	s.texture = t
+	s.texture_margin_left = 48.0; s.texture_margin_top = 48.0
+	s.texture_margin_right = 48.0; s.texture_margin_bottom = 48.0
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	s.content_margin_left = pad[0]; s.content_margin_top = pad[1]
+	s.content_margin_right = pad[2]; s.content_margin_bottom = pad[3]
+	return s
+
+static func titled(title: String, child: Control = null, pad := [16, 30, 16, 14], title_in := false) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lp := maxi(22, int(pad[0]))
+	var tp := maxi(34 if title_in and title != "" else 18, int(pad[1]) + (4 if title_in else 0))
+	var rp := maxi(22, int(pad[2]))
+	var bp := maxi(18, int(pad[3]) + 2)
+	p.add_theme_stylebox_override("panel", frame_sb([lp, tp, rp, bp]))
+	if title != "":
+		p.draw.connect(func():
+			if title_in:
+				sect_mark(p, Vector2(20, 12), title, 16)
+			else:
+				# 框外上沿：在清雅宣纸水墨底上用深松烟墨字＋朱砂小印，书卷气十足
+				var pos := Vector2(8, -24)
+				var cy := pos.y + 11.0
+				var q := Rect2(pos.x, cy - 5.5, 11, 11)
+				p.draw_style_box(sb(SEAL_RED, Color(0, 0, 0, 0), [0, 0, 0, 0], 2), q)
+				p.draw_rect(q.grow(-2.5), Color("#f6dccd", 0.88), false, 1.0)
+				var x := pos.x + 19.0
+				for ch in title:
+					p.draw_string(UI.song_bold, Vector2(x, cy + 16 * 0.36), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#24201a"))
+					x += UI.song.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 3.0)
 	if child: p.add_child(child)
 	return p
+
+## 栏题（2026-11-25）：一方朱砂小印＋粗墨字，不带框。pos 是这一行的左上角，行高 fs+6；返回占用的宽
+static func sect_mark(ci: CanvasItem, pos: Vector2, text: String, fs := 16) -> float:
+	var cy := pos.y + (fs + 6) / 2.0
+	var q := Rect2(pos.x, cy - 5.5, 11, 11)
+	ci.draw_style_box(sb(SEAL_RED, Color(0, 0, 0, 0), [0, 0, 0, 0], 2), q)
+	ci.draw_rect(q.grow(-2.5), Color("#f6dccd", 0.85), false, 1.0)
+	var x := pos.x + 19
+	for ch in text:
+		ci.draw_string(UI.song_bold, Vector2(x, cy + fs * 0.36), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#2a2017"))
+		x += UI.song.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 3
+	return x - pos.x
+
+## 栏题作为一个控件（没有外框的栏用，如队伍页左右两栏）：朱砂小印＋墨字，后面一道由深到淡的细线
+static func sect_title(text: String, fs := 17) -> Control:
+	var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.custom_minimum_size = Vector2(0, fs + 16)
+	c.draw.connect(func():
+		var w := sect_mark(c, Vector2(2, 5), text, fs)
+		var y := 5 + (fs + 6) / 2.0 + 1
+		Paint.grad(c, Rect2(w + 12, y, maxf(0, c.size.x - w - 14), 1), [[0, Color(FRAME_LINE, 0.55)], [1, Color(FRAME_LINE, 0)]]))
+	return c
 
 ## 朱印式题签：后面一抹淡墨，前面米白底、朱红双线框、朱红宋体字（第五十轮 B 版）。pos 是框左上角
 const SEAL_RED := Color("#a8352a")
@@ -286,39 +365,52 @@ static func btn(text: String, action: String, data := {}, cls := "", size := 16,
 	style_btn(b, cls, pad)
 	return b
 
+## 2026-11-25 质感精修：按钮不再是直角白底细框——浅墨淡底、四角微切、底下一线淡影；
+## 悬停提亮并换深褐边、字转深，按下压暗并收掉影子
+static func ink_sb(bg: Color, border: Color, pad: Array, shadow := 0.0) -> StyleBoxFlat:
+	var s := sb(bg, border, [1, 1, 1, 1], 6, pad)
+	s.corner_detail = 1   # 圆角只取一段＝切角
+	if shadow > 0:
+		s.shadow_color = Color(0.22, 0.16, 0.08, shadow); s.shadow_size = 2; s.shadow_offset = Vector2(0, 1)
+	return s
+
 static func style_btn(b: Button, cls: String, pad := [18, 8, 18, 8]) -> void:
-	var n: StyleBoxFlat; var h: StyleBoxFlat; var f: StyleBoxFlat
-	var fc := INK; var hc := Color("#514329")
+	var n: StyleBoxFlat; var h: StyleBoxFlat; var f: StyleBoxFlat; var pr: StyleBoxFlat = null
+	var fc := INK; var hc := Color("#3a1d10")
 	match cls:
 		"primary":
-			n = sb(Color("#6c5838"), Color("#9d814e"), [1, 1, 1, 1], 3, pad)
-			h = sb(Color("#8a7045"), Color("#9d814e"), [1, 1, 1, 1], 3, pad)
-			f = sb(Color("#826940"), Color("#9d814e"), [1, 1, 1, 1], 3, pad)
-			fc = Color("#fff5d9"); hc = Color("#fff5d9")
+			n = ink_sb(Color("#962f23"), Color("#d4a86a", 0.88), pad, 0.24)
+			h = ink_sb(Color("#b03a2c"), Color("#f2d08f"), pad, 0.32)
+			f = ink_sb(Color("#a8352a"), Color("#f2d08f"), pad, 0.24)
+			pr = ink_sb(Color("#732118"), Color("#d4a86a"), pad)
+			fc = Color("#fbf2e2"); hc = Color("#fbf2e2")
 		"on":
-			n = sb(Color("#ded0a6"), Color("#8d794f80"), [1, 1, 1, 1], 3, pad)
-			h = sb(Color("#ebe0c1"), Color("#a88a4e"), [1, 1, 1, 1], 3, pad)
-			f = sb(Color("#eee3c5"), Color("#a88a4e"), [1, 1, 1, 1], 3, pad)
-			fc = Color("#5c451c")
+			n = ink_sb(Color("#e8d5a8"), Color("#a8352a", 0.82), pad, 0.14)
+			h = ink_sb(Color("#f2e3bc"), Color("#a8352a"), pad, 0.22)
+			f = ink_sb(Color("#ebd9ae"), Color("#a8352a"), pad)
+			fc = Color("#7a241a")
 		"cat", "cat_on":
 			var on := cls == "cat_on"
-			n = sb(Color("#ccb57866") if on else Color(0, 0, 0, 0), Color("#886329") if on else Color(0, 0, 0, 0), [0, 0, 0, 2], 0, pad)
-			h = sb(Color("#ccb57866") if on else Color("#ebe0c180"), Color("#886329") if on else Color("#a88a4e"), [0, 0, 0, 2], 0, pad)
+			n = sb(Color("#8f2d22") if on else Color("#efe3c8", 0.55), Color("#d4a86a", 0.85) if on else Color("#8d7a55", 0.35), [1, 1, 1, 1], 4, pad)
+			h = sb(Color("#a6362a") if on else Color("#e6d6b4", 0.9), Color("#f2d08f") if on else Color("#8a5a2a", 0.7), [1, 1, 1, 1], 4, pad)
 			f = h
-			fc = Color("#64491c") if on else INK
+			fc = Color("#fbf2e2") if on else INK
+			hc = Color("#fbf2e2") if on else Color("#3a1d10")
 		"flat", "link":
 			n = sb(Color(0, 0, 0, 0), Color(0, 0, 0, 0), [0, 0, 0, 0], 0, pad)
-			h = sb(Color("#ede0bf77"), Color(0, 0, 0, 0), [0, 0, 0, 0], 0, pad)
+			h = sb(Color("#ede0bf77"), Color(0, 0, 0, 0), [0, 0, 0, 0], 5, pad)
 			f = h
 		_:
-			n = sb(Color("#f7f2dfb8"), Color("#8d794f80"), [1, 1, 1, 1], 3, pad)
-			h = sb(Color("#ebe0c1"), Color("#a88a4e"), [1, 1, 1, 1], 3, pad)
-			f = sb(Color("#eee3c5"), Color("#a88a4e"), [1, 1, 1, 1], 3, pad)
+			n = ink_sb(Color("#f2e6cc", 0.94), Color("#8a7550", 0.72), pad, 0.12)
+			h = ink_sb(Color("#fbf2de"), Color("#a8352a", 0.78), pad, 0.22)
+			f = ink_sb(Color("#f6ecd4"), Color("#a88a4e"), pad, 0.12)
+			pr = ink_sb(Color("#e2d2b0"), Color("#8a5a2a"), pad)
+	if pr == null: pr = h
 	b.add_theme_stylebox_override("normal", n)
 	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("pressed", pr)
 	b.add_theme_stylebox_override("focus", _focus_ring())
-	b.add_theme_stylebox_override("hover_pressed", h)
+	b.add_theme_stylebox_override("hover_pressed", pr)
 	b.add_theme_stylebox_override("disabled", n)
 	b.add_theme_color_override("font_color", fc)
 	b.add_theme_color_override("font_hover_color", hc)
@@ -328,8 +420,8 @@ static func style_btn(b: Button, cls: String, pad := [18, 8, 18, 8]) -> void:
 
 ## 键盘焦点环（CSS :focus-visible outline）
 static func _focus_ring() -> StyleBoxFlat:
-	var s := sb(Color(0, 0, 0, 0), Color("#a88a4e"), [2, 2, 2, 2], 3)
-	s.draw_center = false
+	var s := sb(Color(0, 0, 0, 0), Color("#a88a4e"), [2, 2, 2, 2], 7)
+	s.draw_center = false; s.corner_detail = 1
 	s.expand_margin_left = 2; s.expand_margin_right = 2; s.expand_margin_top = 2; s.expand_margin_bottom = 2
 	return s
 
@@ -507,6 +599,10 @@ static func numeric(k: String, sz := 28.0) -> Control:
 ## mnIco：v4 物品图集 → 旧图集 MENU_ICONS.item → 墨迹单字
 static func item_tex(k: String) -> Texture2D:
 	var v4 = DB.g("ITEM_ICONS_V4")
+	# 2026-11-26 单张图标（v4.files：物品键 → 图片路径）排在图集前面：北坡那几样是一枚一张的手绘图标
+	if v4 and v4.get("files") is Dictionary and v4.files.has(k):
+		var ft := Assets.tex(str(v4.files[k]))
+		if ft != null: return ft
 	# 新图集里有本名就用本名（护路棍法笔记原先被别名带到旧图集的 bf_note，11-07 修）
 	if not (v4 and v4.item.has(k)): k = ICON_ALIAS.get(k, k)
 	if v4 and v4.item.has(k):
@@ -567,10 +663,11 @@ static func blot(ch: String, col: Color, sz := 30.0) -> Control:
 # ───────── 立绘 ─────────
 static var _manifest := {}
 
-## image(v)：菜单全身立绘键（主角按借衣与否选 hero-village/hero-modern；同伴用 id）
+## image(v)：菜单全身立绘键（主角固定 hero-opening＝开篇托下巴全身像，2026-11-24 取消现代装后不再按借衣与否二选一；同伴用 id）
 static func portrait_key(id: String) -> String:
-	if id == "hero": return "hero-village" if QJModel._borrowed() else "hero-modern"
-	return id
+	# 2026-11-24 主角、叶蘅换全身手绘立绘：菜单用新键 hero-opening／ye-opening（portraits.json、rail/ 下各一份）。旧键 ye 的带背景版、
+	# 背景板都是旧画法，换键后不再读到；新画法的带背景版还没做，立绘面板退回干净的抠图立绘。键的对应写在 QJModel.avatar_key
+	return QJModel.avatar_key(id)
 
 ## 返回 [纹理, 裁切区]；清单无此人时退回小立绘 p_{por}
 static func portrait_tex(id: String) -> Array:
@@ -618,9 +715,10 @@ static func face(id: String, sz := 38.0, ring := Color("#9e8c61"), ring2 := Colo
 		c.draw_circle(ctr, sz / 2, Color("#ded0ad"))
 		if t:
 			# 头部：取图宽中间 46%、顶端起的正方形
-			# 专属胸像：取宽中间 64%、顶端 6% 起的正方形
-			var w := t.get_width() * (0.64 if bust else 0.46)
-			var src := Rect2((t.get_width() - w) / 2, t.get_height() * (0.06 if bust else 0.04), w, w)
+			# 专属胸像（4:5，头顶留 8%，下巴约在高度六成处）：取宽中间 76%、顶端 3% 起的正方形——发顶到下巴都在圆里，带一点肩
+			# （2026-11-25 前是宽 64%、顶 6%：圆里只有一张脸，圆边削到头发和下巴）
+			var w := t.get_width() * (0.76 if bust else 0.46)
+			var src := Rect2((t.get_width() - w) / 2, t.get_height() * (0.03 if bust else 0.04), w, w)
 			var pts := PackedVector2Array(); var uvs := PackedVector2Array()
 			for i in 32:
 				var a := TAU * i / 32.0
@@ -644,12 +742,15 @@ static func rail_shape(shape: String, w: float, h: float) -> PackedVector2Array:
 		_:
 			return PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
 
-## 专属头像（2026-11-06，gpt-image-2.6 出图，docs/review/menu-rail-icons-v1）：assets/ui/jianghu-v4/rail/<立绘键>.webp，
-## 4:5 胸像带淡墨底；没有专属头像的人退回小立绘上部裁切
+## 专属头像（2026-11-06 规定，docs/review/menu-rail-icons-v1/README.md）：assets/ui/jianghu-v4/rail/<立绘键>.webp，
+## 312×390、4:5 胸像、头顶留约 8%、纸底淡墨晕。读法在 QJModel.avatar。
+## 主角、叶蘅的两张 2026-11-26 起是美术出的专属水墨头像（此前是 tools/make_rail_avatar.sh 从全身立绘裁切垫底的）；
+## 同日补了三位女主的（xulingyi、censhuang、shenyanhui）。
+## 没有专属头像、但登记了胸像范围的全身立绘（QJModel.BUSTS）退回透明底胸像；再没有返回 null，调用处取小立绘上部
 static func rail_icon(id: String) -> Texture2D:
 	if id == "": return null
-	var p := "assets/ui/jianghu-v4/rail/%s.webp" % portrait_key(id)
-	return _tex(p) if ResourceLoader.exists("res://" + p) else null
+	var t := QJModel.avatar(id)
+	return t if t else QJModel.bust(QJModel.portrait_asset(id))
 
 static func rail_face(id: String, shape: String, w: float, h: float, on: bool, seal := "", badge := "") -> Control:
 	var icon := rail_icon(id)
@@ -707,7 +808,7 @@ static func rail_face(id: String, shape: String, w: float, h: float, on: bool, s
 	return c
 
 # ───────── 气血 / 内力条 vitals() ─────────
-## 每条一行「标签 当前 / 上限」，下方 7px 圆角条：气血 #ad5042、内力 #4c768c
+## 每条一行「标签 当前 / 上限」，下方 10px 圆头条（meter）：气血 #ad5042、内力 #4c768c
 static func vitals(v: Dictionary, icons := false, fs := 14, with_exp := false) -> VBoxContainer:
 	var box := vbox(6)
 	box.custom_minimum_size.x = 10
@@ -719,18 +820,29 @@ static func vitals(v: Dictionary, icons := false, fs := 14, with_exp := false) -
 		line.add_child(expand(lab(row[1], fs)))
 		line.add_child(lab("%d / %d" % [row[2], row[3]], fs - 1, INK, true))
 		box.add_child(line)
-		var bar := Control.new()
-		bar.custom_minimum_size = Vector2(0, 7)
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var ratio := clampf(float(row[2]) / maxf(1, row[3]), 0, 1)
-		var col: Color = row[4]
-		bar.draw.connect(func():
-			var r := Rect2(Vector2.ZERO, bar.size)
-			bar.draw_style_box(sb(Color("#352f2522"), Color("#5b524b44"), [1, 1, 1, 1], 6), r)
-			if ratio > 0: bar.draw_style_box(sb(col, Color(0, 0, 0, 0), [0, 0, 0, 0], 6), Rect2(r.position + Vector2(1, 1), Vector2((r.size.x - 2) * ratio, r.size.y - 2)))
-			bar.draw_line(Vector2(3, r.size.y + 0.5), Vector2(r.size.x - 3, r.size.y + 0.5), Color(1, 1, 1, 0.53)))
-		box.add_child(bar)
+		box.add_child(meter(clampf(float(row[2]) / maxf(1, row[3]), 0, 1), row[4]))
 	return box
+
+## 进度条（2026-11-25 质感精修）：高 10、圆头；槽是一抹淡墨，填色从左到右由深转亮，上半一线高光，条下一线白
+static func meter(ratio: float, col: Color, h := 10.0) -> Control:
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(0, h)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, bar.size)
+		var rad := int(h / 2)
+		bar.draw_style_box(sb(Color("#3a30221f"), Color("#5b524b3d"), [1, 1, 1, 1], rad), r)
+		if ratio > 0:
+			var f := Rect2(r.position + Vector2(1, 1), Vector2(maxf(h - 2, (r.size.x - 2) * ratio), r.size.y - 2))
+			bar.draw_style_box(sb(col.darkened(0.12), Color(0, 0, 0, 0), [0, 0, 0, 0], rad), f)
+			if f.size.x > h * 2:
+				var g := Rect2(f.position.x + rad, f.position.y, f.size.x - rad * 2, f.size.y)
+				var hi := col.lightened(0.22)
+				Paint.grad(bar, g, [[0, Color(hi, 0)], [0.82, Color(hi, 0.85)], [1, Color(hi, 0)]])
+				var gl := Rect2(g.position.x, f.position.y + 1, g.size.x, maxf(1, f.size.y * 0.38))
+				Paint.grad(bar, gl, [[0, Color(1, 1, 1, 0)], [0.5, Color(1, 1, 1, 0.26)], [1, Color(1, 1, 1, 0)]])
+		bar.draw_line(Vector2(rad, r.size.y + 0.5), Vector2(r.size.x - rad, r.size.y + 0.5), Color(1, 1, 1, 0.45)))
+	return bar
 
 ## 两列数据格 .qj-data-grid：格子 #eee7d4、间隔 1px 线 #a38e5833
 static func data_grid(rows: Array, cols := 2) -> PanelContainer:
