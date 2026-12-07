@@ -40,20 +40,35 @@ func _draw_vignette() -> void:
 	draw_texture_rect(_vig_tex, Rect2(W / 2 - Rr, H / 2 - Rr, Rr * 2, Rr * 2), false)
 
 # ── 立绘裁脸（bui.js FACE/faceBox/porKey/faceSrc/spriteHead）──
+## 每项 [脸中心 x 比例, 脸中心 y 比例, 可选：裁切边长占图高的比例（缺省 0.235，按旧半身像定的）]。
+## 2026-11-24 opening_hero 是 1024×1536 全身站立图：脸中线约 x=522、眼线约 y=160、下巴约 y=233（看图量得），
+## 中心取 (522, 175)；边长取眼到下巴 73 的约 2.9 倍＝212（和旧半身像“边长≈眼到下巴 2.9 倍”一致，脸在框里一样大），212/1536≈0.138
 const FACE := {"hero": [0.61, 0.2], "hero_hurt": [0.62, 0.2], "hero_smile": [0.6, 0.195], "suzhi": [0.53, 0.2], "suzhi_shy": [0.53, 0.2], "bandit": [0.56, 0.155], "chief": [0.55, 0.17], "lady": [0.58, 0.16], "monk": [0.52, 0.14],
-	"beggar": [0.58, 0.18], "soldier": [0.52, 0.18], "boatman": [0.57, 0.12], "oldman": [0.56, 0.15], "smith": [0.52, 0.17], "gossip": [0.47, 0.19]}
-const EXPR := {"hero": ["smile", "angry", "surprise", "think", "hurt", "battle"], "suzhi": ["smile", "shy", "angry", "worry", "surprise", "battle"], "ye": ["smile", "shy", "angry", "worry", "surprise", "battle", "hurt"]}
+	"beggar": [0.58, 0.18], "soldier": [0.52, 0.18], "boatman": [0.57, 0.12], "oldman": [0.56, 0.15], "smith": [0.52, 0.17], "gossip": [0.47, 0.19],
+	"opening_hero": [0.51, 0.114, 0.138],
+	# 2026-11-24 叶蘅、徐令仪、岑霜、沈雁回换成 1024×1536 全身手绘立绘，同法量：中心 x＝脸中线，y＝眼线＋眼到下巴的两成，边长＝眼到下巴的 2.9 倍。
+	# 眼线／下巴／脸中线：叶蘅 181／261／500，徐令仪 172／250／535，岑霜 144／222／522，沈雁回 169／243／515
+	"ye": [0.488, 0.128, 0.151], "qh_xulingyi_story": [0.522, 0.122, 0.147], "qh_censhuang_story": [0.51, 0.104, 0.147], "qh_shenyanhui_story": [0.503, 0.12, 0.14],
+	# 2026-11-25 第一批配角全身手绘立绘，同法（数值来源见 docs/review/2026-11-25-art-import-batch1/ingest_n4.py）
+	"opening_aunt": [0.552, 0.108, 0.185], "opening_chen": [0.537, 0.127, 0.159], "qh_chen_rest_story": [0.537, 0.127, 0.159], "opening_zhouyan": [0.552, 0.098, 0.153],
+	"opening_luheng": [0.557, 0.11, 0.136], "qh_aqi": [0.547, 0.133, 0.155], "qh_linhuizhi": [0.542, 0.128, 0.153], "qh_song_story": [0.532, 0.123, 0.147],
+	# 2026-11-26 第二批十四位配角全身手绘立绘，同法（数值来源见 docs/review/2026-11-26-art-import-batch2/ingest_cast14.py）。
+	# 现在没有哪个战斗单位拿这些人的立绘当头像（敌方用战斗精灵裁头），先登记上，免得以后接上时按旧半身像的办法裁偏
+	"opening_chengduo": [0.527, 0.111, 0.177], "opening_wukui": [0.528, 0.119, 0.172], "opening_procurement_aide": [0.542, 0.132, 0.16], "qh_oldman": [0.551, 0.089, 0.181],
+	"opening_apothecary": [0.537, 0.132, 0.162], "qh_merchant": [0.557, 0.119, 0.183], "opening_retainer": [0.521, 0.118, 0.16], "opening_bailiff": [0.537, 0.136, 0.174],
+	"qh_bandit": [0.539, 0.12, 0.213], "qh_ashuan": [0.521, 0.156, 0.176], "qh_atan": [0.52, 0.141, 0.172], "qh_xiaohe": [0.526, 0.156, 0.16],
+	"qh_chuanjia": [0.532, 0.124, 0.179], "qh_huolang": [0.566, 0.134, 0.228]}
+## 2026-11-24 叶蘅换全身手绘立绘后，旧的表情差分（p_ye_battle／hurt 等）还是旧画法的半身像，取景也对不上，先不按血量换；新表情做出来再加回 "ye"
+const EXPR := {"hero": ["smile", "angry", "surprise", "think", "hurt", "battle"], "suzhi": ["smile", "shy", "angry", "worry", "surprise", "battle"]}
 static var _spr_box := {}
 
 static func _ok(k: String) -> bool: return Assets.has(k) and Assets.tex_ready(k) != null
 
 ## battle.js porKey：按血量选表情差分
-static func por_key(u: Dictionary, story := false) -> String:
+static func por_key(u: Dictionary, _story := false) -> String:
 	var por: String = str(u.get("por", ""))
 	var low: bool = u.hp < u.mhp * 0.3
-	if story and u.get("isHero") and por == "opening_hero_modern":
-		var k := por + ("_hurt" if low else "_guard")
-		if _ok("p_" + k): return k
+	# 2026-11-24 取消现代装：原来“剧情教学战＋现代装主角”按血量换戒备／受伤差分的分支删掉（主角现在只有一张站立图）
 	if not EXPR.has(por): return por
 	var e: Array = EXPR[por]
 	var w := ("hurt" if e.has("hurt") else "worry") if low else "battle"
@@ -67,7 +82,7 @@ func face_src(u: Dictionary):
 	if pk != null and pk != "" and _ok("p_" + pk):
 		var t: Texture2D = Assets.tex_ready("p_" + pk)
 		var fb: Array = FACE.get(pk, FACE.get(pk.split("_")[0], [0.55, 0.17]))
-		var s := t.get_height() * 0.235
+		var s: float = t.get_height() * (float(fb[2]) if fb.size() > 2 else 0.235)
 		return {"tex": t, "src": Rect2(fb[0] * t.get_width() - s / 2, fb[1] * t.get_height() - s / 2, s, s), "bg": Color("#efe4cc")}
 	return _sprite_head(u)
 
@@ -191,7 +206,7 @@ func _draw_banner(now: float) -> void:
 	if dw > tw: BD.text_c(self, b.t, W / 2, y + 24, Color("#ffb49a") if fo else Color("#f6dca0"), 26, BD.fb(), Color("#140905"), 1.0, a)
 	if grow >= 1: BD.seal(self, "煞" if fo else "招", W / 2 + tw / 2 + 10, y + 14, 20, 20, BD.CINNABAR, a)
 
-# ── 胜 / 败 / 脱身（bui.js drawBig：满宽墨带 + 书法大字 + 「小江湖」朱印砸入）──
+# ── 胜 / 败 / 脱身（bui.js drawBig：满宽墨带 + 书法大字 + 「江湖纪行」朱印砸入）──
 func _draw_big(now: float) -> void:
 	var B = bt.B
 	if B.big == null: return
@@ -212,7 +227,7 @@ func _draw_big(now: float) -> void:
 	if e > 260:
 		var ss := minf(1, (e - 260) / 140); var s2 := 1.7 - 0.7 * ss
 		draw_set_transform(Vector2(W / 2 + tw / 2 + 14, cy + 4), 0.06, Vector2.ONE)
-		BD.seal_r(self, "小江湖", 26, 70, BD.CINNABAR, Rect2(-13 * s2, -35 * s2, 26 * s2, 70 * s2), a * ss)
+		BD.seal_r(self, "江湖纪行", 26, 86, BD.CINNABAR, Rect2(-13 * s2, -43 * s2, 26 * s2, 86 * s2), a * ss)
 		draw_set_transform(Vector2.ZERO)
 
 # ── 破势演出（bposhi.js banner/drawOne：贴在被破敌人身上，世界坐标；由 view._draw_break_flash 调用）──
@@ -238,7 +253,8 @@ func break_banner(u: Dictionary) -> void:
 	u._psT = t + DUR - 120
 	active = active.filter(func(S): return not is_same(S.u, u))
 	active.append({"u": u, "t0": t, "seed": randi() % 10000, "shk": false})
-	bt.sfx("whoosh", 0.8, 1.4)
+	# 2026-11-25 傍晚用户定“去掉，只留新破势声”：横幅原来借的转场声（这里）和落定时借的翻页声（_draw_one）都不放了，
+	# 破势只响 rules.gd do_break 里那一下 bt_guard_break
 
 ## bposhi.js outline + shrink：素材描边一圈 → 平滑缩到美术像素宽 art → alpha 二值化（<110 透明）
 static func _shrink(key: String, art: int, edge: Color) -> ImageTexture:
@@ -285,7 +301,7 @@ func _draw_one(ci: CanvasItem, S: Dictionary, t: float) -> bool:
 	var cy := maxf(78 + size / 2, top + h * 0.42)
 	var fo := 1.0 if e < T_OUT else ceilf((1 - _cl((e - T_OUT) / (DUR - T_OUT))) * 4) / 4
 	if e >= T_POP and not S.shk:
-		S.shk = true; bt.B.shake = maxf(bt.B.shake, 5); bt.sfx("advance", 0.9, 0.5)
+		S.shk = true; bt.B.shake = maxf(bt.B.shake, 5)
 	# 局部刀光：斜向划过（100ms 划出，再 140ms 收尾）
 	if e < 240:
 		var L := maxf(90, size * 1.6); var ang := -0.42; var dx := cos(ang); var dy := sin(ang)
