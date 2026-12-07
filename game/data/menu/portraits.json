@@ -1,13 +1,13 @@
 {
- "hero-modern": {
-  "file": "assets/ui/jianghu-v4/portraits/hero-modern.webp",
+ "hero-opening": {
+  "file": "assets/production/portraits/p_hero_battle_20261206.png",
   "w": 1024,
   "h": 1536,
   "b": [
-   299,
-   13,
-   750,
-   1514
+   0,
+   19,
+   1000,
+   1536
   ]
  },
  "hero-village": {
@@ -41,6 +41,17 @@
    5,
    748,
    1509
+  ]
+ },
+ "ye-opening": {
+  "file": "assets/production/portraits/p_ye_20261124.png",
+  "w": 1024,
+  "h": 1536,
+  "b": [
+   148,
+   6,
+   784,
+   1535
   ]
  },
  "suzhi": {
